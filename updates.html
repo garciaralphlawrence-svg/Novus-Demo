@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<title>Shipment updates · Novus Freight Inc.</title>
+<meta name="description" content="Novus Freight staff page: send shipment updates to the shipment database by Excel/CSV upload, quick add or the upload API.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/novus-logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Novus Freight Inc.">
+<meta property="og:title" content="Shipment updates · Novus Freight Inc.">
+<meta property="og:description" content="Novus Freight staff page: send shipment updates to the shipment database by Excel/CSV upload, quick add or the upload API.">
+<meta property="og:url" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/updates.html">
+<meta property="og:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/novus.css?v=4">
+<link rel="stylesheet" href="css/studio.css?v=4">
+</head>
+<body data-page="updates">
+<div class="app">
+<aside class="side">
+  <a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a>
+  <nav aria-label="Team">
+    <small>Management</small>
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"/></svg>Operations</a>
+    <a href="updates.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Shipment updates</a>
+    <a href="visibility.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>AI visibility</a>
+    <small>Customer side</small>
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Website</a>
+    <a href="ask.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Novus AI</a>
+    <a href="track.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Tracking</a>
+    <a href="quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Quote form</a>
+  </nav>
+  <div class="side-foot"><div class="conn-mini"><span class="live-dot"></span><span>Shipment database<br><small>demo · saved in this browser</small></span></div></div>
+</aside>
+<div class="mtop"><a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a><nav aria-label="Team mobile"><a href="dashboard.html">Operations</a><a href="updates.html" class="on">Updates</a><a href="visibility.html">AI visibility</a><a href="index.html">Website</a></nav></div>
+<main class="main" id="main">
+  <header class="top">
+    <div><h1>Shipment updates</h1><p>Novus sends shipment updates here. Tracking, Novus AI and the dashboard read them right away. <span class="pill sim">Sample data</span></p></div>
+    <div class="ctrls"><button class="btn sm ghost" type="button" id="resetDb">Reset demo data</button></div>
+  </header>
+  <section class="card db-note" role="note" aria-label="About this demo database">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>
+    <div>
+      <b>Demo database: it lives in this browser and holds sample shipments only.</b>
+      <p>What you upload or add here is saved only on this device and browser. Nobody else sees it, and “Reset demo data” brings back the original sample shipments. In the live version this is Novus’s secure shipment database, shared by the Track page, Novus AI and the dashboard.</p>
+      <p class="db-state"><span id="dbState">Loading the shipment database…</span> <span class="form-msg" id="topMsg" role="status"></span></p>
+    </div>
+  </section>
+  <section class="g2b up-grid">
+    <div class="card" id="uploadCard">
+      <div class="c-head"><div><h2>Upload Excel or CSV</h2><p>One row per update. You see a preview before anything is saved.</p></div></div>
+      <label class="drop" id="drop" for="upFile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+        <b>Drop an .xlsx or .csv file here</b>
+        <span>or <u>choose a file</u> (up to 5 MB)</span>
+        <input type="file" id="upFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+      </label>
+      <p class="form-msg" id="upMsg" role="status"></p>
+      <div class="tpl"><span>Download the template:</span><button class="btn sm dark" type="button" data-tpl="xlsx">Excel (.xlsx)</button><button class="btn sm ghost" type="button" data-tpl="csv">CSV</button></div>
+      <p class="tpl-note">The template has three example rows (a new shipment NVF-25001 and a release for NVF-24117). Replace them with your own, or upload it as it is to try it.</p>
+      <details class="cols">
+        <summary>Template columns and the two kinds of rows</summary>
+        <div class="row-kinds">
+          <p><b>Event row</b> (event_date is filled): adds one step to the shipment’s timeline with that status, and moves the shipment to it. Sending the same step twice does nothing the second time.</p>
+          <p><b>Current-state row</b> (event_date is empty): updates the shipment’s details, such as ETA, vessel, BOC lane or free time. If the status changes, a step dated today is added for it.</p>
+          <p>Empty cells never erase what is already saved. A new tracking number creates a new shipment (it needs a status, origin and destination).</p>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="colsTbl"></table></div>
+      </details>
+    </div>
+    <div class="card" id="quickCard">
+      <div class="c-head"><div><h2>Quick add a status</h2><p>Update one shipment without a spreadsheet.</p></div></div>
+      <form class="qform" id="quick" novalidate>
+        <fieldset>
+          <legend>New step</legend>
+          <label class="full">Shipment<select name="no" id="qNo" required></select></label>
+          <label>Status<select name="status" id="qStatus" required></select></label>
+          <label>BOC lane<select name="lane" id="qLane"><option value="">No change</option><option value="green">Green</option><option value="yellow">Yellow</option><option value="red">Red</option></select></label>
+          <label>Date<input type="date" name="date" id="qDate" required></label>
+          <label>Time<input type="time" name="time" id="qTime"></label>
+          <label class="full">Note (customers see this on tracking)<input name="note" id="qNote" maxlength="160" placeholder="e.g. Released by BOC, gate pass issued"></label>
+        </fieldset>
+        <div class="up-actions"><button class="btn" type="submit">Save update</button><p class="form-msg" id="qMsg" role="status"></p></div>
+      </form>
+    </div>
+  </section>
+  <div class="card" id="preview" hidden>
+    <div class="c-head"><div><h2 id="pvTitle">Preview</h2><p>Check the rows below. Nothing is saved until you press Save.</p></div></div>
+    <div class="prev-sum" id="pvSum"></div>
+    <div class="tbl-wrap"><table class="tbl" id="pvTbl"></table></div>
+    <div class="up-actions"><button class="btn" type="button" id="pvSave">Save</button><button class="btn ghost" type="button" id="pvCancel">Cancel</button></div>
+  </div>
+  <div class="card up-done" id="done" hidden></div>
+  <section class="card" id="shipList">
+    <div class="c-head"><div><h2>Shipments in the database</h2><p id="slSub">Latest status and last update for every shipment.</p></div>
+      <label class="up-search"><span class="sr">Search shipments</span><input type="search" id="slSearch" placeholder="Search number, consignee, place or status"></label></div>
+    <div class="tbl-wrap"><table class="tbl" id="slTbl"></table></div>
+  </section>
+  <section class="card" id="apiCard">
+    <div class="c-head"><div><h2>For your system: upload API</h2><p>How Novus’s own system sends updates automatically, with no spreadsheet.</p></div><span class="pill acc">Live version</span></div>
+    <div class="api-grid">
+      <div>
+        <p class="api-p">In the live version, Novus’s system sends each new milestone to the shipment database over HTTPS. It uses the same columns as the Excel template, so a file upload and an API call give the same result.</p>
+        <ul class="api-list">
+          <li><code>POST /api/shipments</code><span>Send one or more shipments with their new steps (up to 500 per call).</span></li>
+          <li><code>Authorization: Bearer &lt;API key&gt;</code><span>A secret key for Novus’s system only. It can be replaced at any time, and every call is logged.</span></li>
+          <li><code>Upsert by tracking_no</code><span>A new tracking number creates a shipment; a known one is updated. Sending the same data twice changes nothing, so retries are safe.</span></li>
+          <li><code>POST /api/shipments/upload</code><span>The same thing for an .xlsx or .csv file. This page uses it in the live version.</span></li>
+          <li><code>GET /api/track/{tracking_no}</code><span>What the Track page and Novus AI read: status and timeline only, nothing private.</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="api-label">Example request</p>
+        <pre class="code" id="apiReq" tabindex="0"></pre>
+        <p class="api-label">Example response</p>
+        <pre class="code" id="apiRes" tabindex="0"></pre>
+        <div class="up-actions"><button class="btn sm" type="button" id="apiTest">Send test</button><p class="form-msg" id="apiMsg" role="status">Simulated in this browser. The live API is part of the live version.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/SplitText.min.js"></script>
+<script src="assets/js/xlsx.full.min.js"></script>
+<script src="data/novus-kb.js?v=4"></script>
+<script src="js/db.js?v=4"></script>
+<script src="js/templates.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/site.js?v=4"></script>
+<script src="js/updates.js?v=4"></script>
+<script src="js/motion.js?v=4"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@
    Everything on the demo (website text, Novus AI answers, llms.txt and
    schema.org JSON-LD) is generated from this file.
      1. Edit the values below (keep the field names).
-     2. Run:  node novus/tools/build.mjs   (from the repo root)
+     2. Run:  node tools/build.mjs   (from the repo root)
    ===================================================================== */
 window.NOVUS = {
   meta: {
@@ -202,63 +202,11 @@ window.NOVUS = {
     { id: 'countries', q: 'How many countries does Novus serve?', keys: ['how many countries', 'countries', 'ilang bansa', 'worldwide', 'coverage', 'saan kayo nag ship', 'where do you ship'], a: 'Novus’s website lists 50+ countries, served through its international networks (WCA World, JC Trans and All World Shipping). For a specific port or route, the team confirms the routing.' },
     { id: 'support', q: 'Is support available 24/7?', keys: ['24 7', '24/7', 'support', 'anytime', 'kahit anong oras', 'weekend', 'sunday', 'saturday'], a: 'Novus’s website lists 24/7 support. You can also reach the team at (+63) 02 8637-7930 or inquirynovus@nfiph.com.' },
     { id: 'quote', q: 'How do I get a quote?', keys: ['get a quote', 'quotation', 'quote', 'rate request', 'paano magpa quote', 'request quote'], a: 'Send your shipment details through the quote form or email inquirynovus@nfiph.com. Novus replies with the actual rate for your shipment.' },
-    { id: 'track', q: 'How do I track my shipment?', keys: ['how to track', 'paano i track', 'tracking number', 'where is my shipment'], a: 'In this demo, type a tracking number (it starts with NVF-) on the Track page or here in the chat. The live version reads the status straight from Novus’s shipment system.' },
+    { id: 'track', q: 'How do I track my shipment?', keys: ['how to track', 'paano i track', 'tracking number', 'where is my shipment'], a: 'Type your tracking number (it starts with NVF-), HBL or container number on the Track page or here in the chat. Novus sends every shipment update to its shipment database (through the upload API or an Excel/CSV upload), and tracking shows the latest step. This demo uses sample shipments.' },
     { id: 'assessment', q: 'What does “assessment” or “lane” mean in customs?', keys: ['assessment', 'green lane', 'yellow lane', 'red lane', 'lane', 'examination', 'inspection', 'ano ibig sabihin'], a: 'After an entry is lodged, BOC assesses it and assigns a lane. Green means no inspection; yellow is a document check; red is a physical exam of the cargo. Novus’s Licensed Customs Brokers follow up at every step.' }
-  ],
-
-  /* ---------------- SAMPLE TRACKING (operational demo data) ---------------- */
-  shipments: [
-    {
-      no: 'NVF-24117', mode: 'Sea · FCL 1x40HC', service: 'nvocc', direction: 'Import',
-      origin: 'Shanghai, China', destination: 'Manila (MICP)', consignee: 'Sample importer · Valenzuela',
-      vessel: 'Sample vessel · V.118S', container: 'SMPL 482117-0', stage: 'customs', eta: 'Release expected 28 Nov',
-      events: [
-        ['Booked', '12 Nov', 'Booking confirmed with the shipping line', 'done'],
-        ['In transit', '15 Nov', 'Loaded and departed Shanghai', 'done'],
-        ['Arrived', '22 Nov', 'Vessel arrived at MICP, container discharged', 'done'],
-        ['Customs', '24 Nov', 'Import entry lodged in BOC e2m', 'done'],
-        ['Customs', '26 Nov', 'Assessment done (green lane), duties computed', 'done'],
-        ['Customs', '27 Nov', 'Waiting for duty payment confirmation', 'now'],
-        ['Released', '', 'Release and gate pass', 'next'],
-        ['Delivered', '', 'Trailer truck delivery to Valenzuela warehouse', 'next']
-      ]
-    },
-    {
-      no: 'NVF-24093', mode: 'Air · 312 kg', service: 'international', direction: 'Export',
-      origin: 'Manila (NAIA)', destination: 'Tokyo Narita, Japan', consignee: 'Sample buyer · Tokyo',
-      vessel: 'Sample flight', container: 'AWB 000-SAMPLE1', stage: 'delivered', eta: 'Delivered 21 Nov',
-      events: [
-        ['Booked', '17 Nov', 'Space booked, AWB issued', 'done'],
-        ['Customs', '18 Nov', 'Export declaration cleared by BOC', 'done'],
-        ['In transit', '19 Nov', 'Departed Manila', 'done'],
-        ['Arrived', '20 Nov', 'Arrived Narita, handed to the consignee’s broker', 'done'],
-        ['Delivered', '21 Nov', 'Signed for by consignee', 'done']
-      ]
-    },
-    {
-      no: 'NVF-24130', mode: 'Domestic sea · 6.4 CBM', service: 'domestic', direction: 'Domestic',
-      origin: 'Manila', destination: 'Cebu', consignee: 'Sample retailer · Mandaue',
-      vessel: 'Sample domestic vessel', container: 'SMPL-CEB-31', stage: 'transit', eta: 'Arrives 29 Nov',
-      events: [
-        ['Booked', '23 Nov', 'Cargo received in Manila', 'done'],
-        ['In transit', '26 Nov', 'Sailed from Manila', 'now'],
-        ['Arrived', '', 'Arrival at Port of Cebu', 'next'],
-        ['Delivered', '', 'Closed van delivery to Mandaue store', 'next']
-      ]
-    },
-    {
-      no: 'NVF-24102', mode: 'Sea · LCL 3.2 CBM · PEZA cargo', service: 'customs', direction: 'Import',
-      origin: 'Busan, South Korea', destination: 'Manila → Laguna ecozone', consignee: 'Sample PEZA locator · Laguna',
-      vessel: 'Sample vessel · V.207W', container: 'SMPL-BUS-07', stage: 'released', eta: 'Delivery today',
-      events: [
-        ['Booked', '10 Nov', 'Booked on LCL consolidation from Busan', 'done'],
-        ['In transit', '13 Nov', 'Departed Busan', 'done'],
-        ['Arrived', '19 Nov', 'Arrived Manila, devanned', 'done'],
-        ['Customs', '20 Nov', 'PEZA documents and entry lodged', 'done'],
-        ['Customs', '25 Nov', 'Cleared, transfer to ecozone approved', 'done'],
-        ['Released', '27 Nov', 'Released, wing van dispatched', 'now'],
-        ['Delivered', '', 'Delivery to Laguna locator', 'next']
-      ]
-    }
   ]
+
+  /* Shipments are NOT kept here. Tracking, Novus AI and the dashboard read them from the
+     shipment database (js/db.js; demo seed in data/shipments.json). Novus sends updates to
+     that database through the upload API or the Excel/CSV page (updates.html). */
 };

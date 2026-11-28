@@ -1,4 +1,6 @@
-/* Novus operations dashboard (sample data shaped like an ERP export) */
+/* Novus operations dashboard.
+   Shipment numbers (active, customs, holds, free time, pipeline, alerts, latest updates) are computed
+   from the shipment database (js/db.js). Revenue, quotes, lanes, customers and AI questions stay sample. */
 (function () {
   'use strict';
   var esc = window.NovusT.esc, STAGES = window.NovusUtil.STAGES;
@@ -9,7 +11,7 @@
   var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   function money(n) { return n >= 1e6 ? '₱' + (n / 1e6).toFixed(2) + 'M' : '₱' + Math.round(n / 1000) + 'k'; }
 
-  /* ---------- sample dataset (as if read from Novus’s ERP) ---------- */
+  /* ---------- sample figures that do not come from shipments ---------- */
   var D = {
     30: {
       kpi: [['Active shipments', 142, '', '+9 vs last 30d', 'up'], ['On time', 94.2, '%', '+1.6 pts', 'up'], ['In customs', 23, '', '3 on hold', 'down'], ['Revenue this month', 8420000, 'peso', '+12%', 'up'], ['Quotes pending', 31, '', '9 older than 3 days', 'down'], ['Avg clearance', 2.8, ' days', '−0.4 days', 'up']],
@@ -34,25 +36,9 @@
       src: [['Novus AI chat', 31], ['Google search', 28], ['Facebook', 16], ['Referrals', 14], ['AI assistants (ChatGPT, Gemini…)', 6], ['Phone / walk-in', 5]]
     }
   };
-  var ALERTS = [
-    ['bad', 'Red lane', 'NVF-24121 · physical exam at MICP', 'BOC scheduled the exam for 28 Nov. A Novus broker will attend; client informed.'],
-    ['warn', 'On hold', 'NVF-24109 · FDA permit missing', 'Entry on hold until the client sends the permit. Reminder sent this morning.'],
-    ['warn', 'Free time', '3 containers near demurrage', 'Free time at MICP ends in 2 days. Pull-out trucks should be booked today.'],
-    ['ok', 'Green lane', 'NVF-24117 · duties computed', 'Waiting for payment confirmation, then release and delivery to Valenzuela.']
-  ];
-  var CUSTS = ['Customer A', 'Customer B', 'Customer C', 'Customer D', 'Customer E', 'Customer F'];
-  var LANES = ['Shanghai → MICP', 'Shenzhen → MICP', 'Manila → Cebu', 'Busan → South Harbor', 'Clark → Tokyo', 'Singapore → MICP'];
-  var NOTE = {
-    'Booked': ['Booking confirmed', 'Waiting for cargo at origin', 'Space confirmed, sails Mon'],
-    'In transit': ['On the water', 'Transshipment in Kaohsiung', 'Departed origin'],
-    'Arrived': ['Discharged, entry being prepared', 'At CFS for devanning', 'Arrived, awaiting documents'],
-    'Customs': ['Lodged in e2m', 'Assessment (green lane)', 'Yellow lane document check', 'Waiting for duty payment'],
-    'Released': ['Gate pass out', 'Truck dispatched', 'Bonded truck to ecozone'],
-    'Delivered': ['Signed for', 'POD uploaded', 'Delivered, invoice sent']
-  };
+  var DB = window.ShipmentDB, U = window.ShipmentDB.util;
 
   var period = 30;
-  $('#dUpd').textContent = 'Last shipment update received at 9:15 AM (sample)';
 
   function spark(up) {
     var pts = [], v = 50; for (var i = 0; i < 14; i++) { v += (rnd() - (up ? 0.38 : 0.6)) * 14; v = Math.max(8, Math.min(92, v)); pts.push(v); }
@@ -63,26 +49,63 @@
     var t0 = null; requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); });
   }
 
+  function stats() {
+    var L = DB.list(), today = U.today(), o = { all: L, active: [], customs: [], hold: [], red: [], yellow: [], green: [], ft: [], delivered: [], byStage: [[], [], [], [], [], []] };
+    var KEYS = ['booked', 'transit', 'arrived', 'customs', 'released', 'delivered'];
+    L.forEach(function (s) {
+      var k = KEYS.indexOf(s.stage);
+      if (s.stage === 'delivered') {
+        var d = s.events.filter(function (e) { return e[4] === 'Delivered' && e[5]; }).pop(), when = d ? d[5] : s.updated;
+        if (when && U.daysBetween(when, today) <= period) { o.delivered.push(s); o.byStage[5].push(s); }
+        return;
+      }
+      o.active.push(s); o.byStage[k].push(s);
+      if (s.stage === 'customs') { o.customs.push(s); if (s.hold) o.hold.push(s); else if (s.lane === 'red') o.red.push(s); else if (s.lane === 'yellow') o.yellow.push(s); else if (s.lane === 'green') o.green.push(s); }
+      if (s.freeTimeEnds && ['arrived', 'customs'].indexOf(s.stage) > -1) { var left = U.daysBetween(today, s.freeTimeEnds); if (left <= 3) o.ft.push({ s: s, left: left }); }
+    });
+    o.ft.sort(function (a, b) { return a.left - b.left; });
+    return o;
+  }
+  function plural(n, a, b) { return n + ' ' + (n === 1 ? a : (b || a + 's')); }
+  function short(p) { return String(p).replace(/\s*\(.*?\)/, '').split(',')[0]; }
+
   function render() {
-    var d = D[period]; seed = period;
+    var d = D[period], o = stats(); seed = period;
+    var newest = o.all.slice().sort(function (a, b) { return a.updated < b.updated ? 1 : -1; })[0];
+    $('#dUpd').textContent = newest ? 'Last shipment update ' + newest.updatedLabel : 'No shipment updates yet';
     /* briefing */
-    var held = 3, stale = 9;
-    $('#bMain').textContent = 'Novus is on track: ' + d.kpi[0][1] + ' shipments moving and ' + d.kpi[1][1] + '% on time. Today, the thing to watch is customs: ' + held + ' entries need a person, and ' + stale + ' quotes are waiting more than 3 days.';
+    var need = o.red.length + o.yellow.length + o.hold.length, stale = 9;
+    $('#bMain').textContent = 'The shipment database shows ' + plural(o.active.length, 'active shipment') + ', ' + o.customs.length + ' of them in customs. Today, the thing to watch is customs: ' + plural(need, 'entry', 'entries') + ' need a person' + (o.ft.length ? ', and ' + plural(o.ft.length, 'shipment') + ' are close to the end of free time.' : '.');
+    var cParts = [];
+    if (o.red.length) cParts.push(plural(o.red.length, 'red-lane exam') + ' (' + o.red.map(function (s) { return s.no; }).join(', ') + ')');
+    if (o.yellow.length) cParts.push(plural(o.yellow.length, 'yellow-lane document check') + ' (' + o.yellow.map(function (s) { return s.no; }).join(', ') + ')');
+    if (o.hold.length) cParts.push(plural(o.hold.length, 'entry', 'entries') + ' on hold (' + o.hold.map(function (s) { return s.no; }).join(', ') + ')');
     $('#bList').innerHTML =
-      '<li><b>Customs:</b> one red-lane exam at MICP on 28 Nov and one entry on hold for an FDA permit. Book pull-out trucks for 3 containers before free time ends.</li>' +
-      '<li><b>Sales:</b> ' + d.funnel[2][1] + ' of ' + d.funnel[0][1] + ' quotes accepted. Follow up the ' + stale + ' oldest today; Shanghai FCL is the busiest lane.</li>' +
-      '<li><b>Novus AI:</b> answered ' + d.asked.toLocaleString() + ' client questions. ' + d.gaps + ' it couldn’t answer are listed as content gaps below.</li>';
-    /* KPIs */
-    $('#kpis').innerHTML = d.kpi.map(function (k, i) { return '<div class="kpi"><small>' + k[0] + '</small><b data-k="' + i + '">0</b><em class="' + k[4] + '">' + k[3] + '</em>' + spark(k[4] === 'up') + '</div>'; }).join('');
-    d.kpi.forEach(function (k, i) {
+      '<li><b>Customs:</b> ' + (cParts.length ? esc(cParts.join(', ')) + '.' : 'nothing needs a person right now.') + (o.ft.length ? ' Book pull-out trucks for ' + esc(o.ft.map(function (f) { return f.s.no; }).join(', ')) + ' before free time ends.' : '') + '</li>' +
+      '<li><b>Sales (sample):</b> ' + d.funnel[2][1] + ' of ' + d.funnel[0][1] + ' quotes accepted. Follow up the ' + stale + ' oldest today.</li>' +
+      '<li><b>Novus AI (sample):</b> answered ' + d.asked.toLocaleString() + ' client questions. ' + d.gaps + ' it couldn’t answer are listed as content gaps below.</li>';
+    /* KPIs: the first four come from the shipment database */
+    var kpi = [
+      ['Active shipments', o.active.length, '', 'From the shipment database', 'up'],
+      ['In customs', o.customs.length, '', o.hold.length + ' on hold · ' + o.red.length + ' red lane', o.hold.length + o.red.length ? 'down' : 'up'],
+      ['Free-time alerts', o.ft.length, '', 'Free time ends within 3 days', o.ft.length ? 'down' : 'up'],
+      ['Delivered (' + period + ' days)', o.delivered.length, '', 'From the shipment database', 'up'],
+      [d.kpi[3][0], d.kpi[3][1], 'peso', 'Sample figure · ' + d.kpi[3][3], 'up'],
+      ['Quotes pending', d.kpi[4][1], '', 'Sample · ' + d.kpi[4][3], 'down']
+    ];
+    $('#kpis').innerHTML = kpi.map(function (k, i) { return '<div class="kpi"><small>' + k[0] + '</small><b data-k="' + i + '">0</b><em class="' + k[4] + '">' + esc(k[3]) + '</em>' + spark(k[4] === 'up') + '</div>'; }).join('');
+    kpi.forEach(function (k, i) {
       var el = $('[data-k="' + i + '"]'), dec = String(k[1]).indexOf('.') > -1;
       countUp(el, k[1], function (v) { return k[2] === 'peso' ? money(v) : (dec ? v.toFixed(1) : Math.round(v)) + k[2]; });
     });
-    /* stages */
-    var max = Math.max.apply(null, d.stages.slice(0, 5));
-    $('#stages').innerHTML = STAGES.map(function (s, i) { return '<button class="stage' + (i === 3 ? ' on' : '') + '" data-s="' + i + '"><small>' + s + (i === 5 ? ' (period)' : '') + '</small><b>' + d.stages[i] + '</b><i style="transform:scaleX(' + (i === 5 ? 1 : d.stages[i] / max).toFixed(2) + ')"></i></button>'; }).join('');
-    $$('.stage').forEach(function (b) { b.addEventListener('click', function () { $$('.stage').forEach(function (x) { x.classList.toggle('on', x === b); }); table(+b.dataset.s); }); });
-    table(3);
+    /* stages (from the database) */
+    var cur = $('.stage.on') ? +$('.stage.on').dataset.s : 3;
+    var counts = o.byStage.map(function (a) { return a.length; }), max = Math.max.apply(null, counts.slice(0, 5).concat([1]));
+    $('#stages').innerHTML = STAGES.map(function (s, i) { return '<button class="stage' + (i === cur ? ' on' : '') + '" data-s="' + i + '"><small>' + s + (i === 5 ? ' (' + period + 'd)' : '') + '</small><b>' + counts[i] + '</b><i style="transform:scaleX(' + (i === 5 ? 1 : counts[i] / max).toFixed(2) + ')"></i></button>'; }).join('');
+    $$('.stage').forEach(function (b) { b.addEventListener('click', function () { $$('.stage').forEach(function (x) { x.classList.toggle('on', x === b); }); table(+b.dataset.s, o); }); });
+    table(cur, o);
+    alerts(o);
+    latest(o);
     /* bars */
     function bars(el, rows, fmt, acc) {
       var m = rows[0][1];
@@ -105,16 +128,33 @@
       '<ul class="legend">' + d.src.map(function (s, i) { return '<li><span class="sw" style="background:' + colors[i] + '"></span>' + esc(s[0]) + '<em>' + s[1] + '%</em></li>'; }).join('') + '</ul>';
   }
 
-  function table(i) {
-    var s = STAGES[i], n = Math.min(6, D[period].stages[i]), rows = '';
-    seed = 31 + i;
-    for (var k = 0; k < n; k++) {
-      var no = 'NVF-24' + (100 + Math.floor(rnd() * 60)), lane = LANES[Math.floor(rnd() * LANES.length)];
-      var cust = CUSTS[Math.floor(rnd() * CUSTS.length)], note = NOTE[s][k % NOTE[s].length], days = 1 + Math.floor(rnd() * 5);
-      if (i === 3 && k === 0) { no = 'NVF-24117'; lane = 'Shanghai → MICP'; note = 'Waiting for duty payment'; cust = 'Customer C'; }
-      rows += '<tr><td class="mono">' + no + '</td><td>' + cust + '</td><td>' + lane + '</td><td>' + note + '</td><td>' + days + ' day' + (days > 1 ? 's' : '') + '</td></tr>';
-    }
-    $('#stageTbl').innerHTML = '<thead><tr><th>Shipment</th><th>Customer</th><th>Lane</th><th>Status</th><th>In stage</th></tr></thead><tbody>' + rows + '</tbody>';
+  function table(i, o) {
+    var rows = (o || stats()).byStage[i], today = U.today();
+    var body = rows.map(function (s) {
+      var days = s.stageSince ? U.daysBetween(s.stageSince, today) : 0;
+      var inStage = i === 5 ? 'Delivered ' + U.label(s.latestDate) : days <= 0 ? 'Today' : plural(days, 'day');
+      return '<tr><td class="mono"><a href="track.html?no=' + encodeURIComponent(s.no) + '" style="color:inherit">' + esc(s.no) + '</a></td><td>' + esc(s.consignee) + '</td><td>' + esc(short(s.origin) + ' → ' + short(s.destination)) + '</td><td><span class="pill ' + window.NovusUtil.statusPill(s) + '" style="margin-right:6px">' + esc(s.status) + (s.lane && s.stage === 'customs' && !s.hold ? ' · ' + esc(s.lane) : '') + '</span>' + esc(s.latest) + '</td><td>' + inStage + '</td></tr>';
+    }).join('');
+    if (!body) body = '<tr><td colspan="5" style="color:var(--muted)">No shipments in this stage right now.</td></tr>';
+    $('#stageTbl').innerHTML = '<thead><tr><th>Shipment</th><th>Customer</th><th>Lane</th><th>Status</th><th>In stage</th></tr></thead><tbody>' + body + '</tbody>';
+  }
+
+  function alerts(o) {
+    var A = [];
+    o.red.forEach(function (s) { A.push(['bad', 'Red lane', s.no + ' · ' + short(s.destination), s.latest]); });
+    o.hold.forEach(function (s) { A.push(['bad', 'On hold', s.no + ' · ' + short(s.destination), s.latest]); });
+    o.yellow.forEach(function (s) { A.push(['warn', 'Yellow lane', s.no + ' · ' + short(s.destination), s.latest]); });
+    o.ft.forEach(function (f) { A.push(['warn', 'Free time', f.s.no + ' · free time ends ' + U.label(f.s.freeTimeEnds), f.left < 0 ? 'Free time ended ' + plural(-f.left, 'day') + ' ago; demurrage may be running. Pull out today.' : f.left === 0 ? 'Free time ends today. The pull-out truck should go out today.' : plural(f.left, 'day') + ' left at the port. Book the pull-out truck today.']); });
+    o.green.forEach(function (s) { A.push(['ok', 'Green lane', s.no + ' · ' + short(s.destination), s.latest]); });
+    $('#alerts').innerHTML = A.length ? A.slice(0, 6).map(function (a) { return '<li><span class="pill ' + a[0] + '"><span class="dot"></span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><p>' + esc(a[3]) + '</p></li>'; }).join('')
+      : '<li><span class="pill ok"><span class="dot"></span>All clear</span><b>Nothing needs a person right now</b><p>No red lanes, holds or free-time deadlines in the shipment database.</p></li>';
+  }
+
+  function latest(o) {
+    var L = o.all.slice().sort(function (a, b) { return a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : 0; }).slice(0, 6);
+    $('#latestList').innerHTML = L.map(function (s) {
+      return '<li><span><a class="mono" href="track.html?no=' + encodeURIComponent(s.no) + '" style="color:inherit;font-weight:800">' + esc(s.no) + '</a> <span class="pill ' + window.NovusUtil.statusPill(s) + '" style="margin:0 6px">' + esc(s.status) + '</span>' + esc(s.latest) + (s.isNew || s.edited ? ' <span class="pill acc" style="margin-left:4px">Updated here</span>' : '') + '</span><em>' + esc(s.updatedLabel) + '</em></li>';
+    }).join('');
   }
 
   function askedTab(t) {
@@ -168,6 +208,5 @@
     (function frame() { if (vis) { dots.forEach(function (o) { o.t = (o.t + o.v) % 1; }); place(); } requestAnimationFrame(frame); })();
   })();
 
-  $('#alerts').innerHTML = ALERTS.map(function (a) { return '<li><span class="pill ' + a[0] + '"><span class="dot"></span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><p>' + esc(a[3]) + '</p></li>'; }).join('');
-  render();
+  DB.ready().then(function () { render(); DB.onChange(render); });
 })();

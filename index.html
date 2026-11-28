@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/novus.css?v=3">
-<link rel="stylesheet" href="css/studio.css?v=3">
+<link rel="stylesheet" href="css/novus.css?v=4">
+<link rel="stylesheet" href="css/studio.css?v=4">
 <!--KB:jsonld--><script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -327,7 +327,7 @@
     <a href="track.html">Track</a>
     <a href="quote.html">Get a quote</a>
     <span class="sep" aria-hidden="true"></span><span class="team">Team</span>
-    <a href="dashboard.html">Dashboard</a>
+    <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a>
     <a href="visibility.html">AI visibility</a>
   </nav>
   <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
@@ -336,7 +336,7 @@
 <nav class="mnav" aria-label="Mobile">
   <a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Get a quote</a>
   <small>For the Novus team</small>
-  <a href="dashboard.html">Dashboard</a><a href="visibility.html">AI visibility</a>
+  <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="visibility.html">AI visibility</a>
 </nav>
 
 <main>
@@ -418,7 +418,7 @@
   <div class="wrap">
     <div class="split-head">
       <div><p class="kicker dark m-fade">How a shipment moves</p><h2 class="display-2 dark m-lines">Six steps. You see every one.</h2></div>
-      <p class="m-fade">Each step is recorded in Novus’s shipment system, so Novus AI and the Track page can show where cargo is, including the Bureau of Customs steps.</p>
+      <p class="m-fade">Novus sends each step to its shipment database (through the upload API or an Excel/CSV upload), so Novus AI and the Track page can show where cargo is, including the Bureau of Customs steps.</p>
     </div>
     <div class="flow" id="flow">
       <span class="flow-rail" aria-hidden="true"><i id="flowRail"></i></span>
@@ -488,8 +488,8 @@
     <p style="margin-top:12px">Demo platform prepared by Likha Studio for Novus Freight Inc.. Company facts are from nfiph.com; shipments, rates and dashboard numbers are sample data until Novus confirms them. <a href="llms.txt">llms.txt</a></p>
   </div>
   <div style="display:grid;gap:14px;justify-items:start">
-    <span class="powered"><span class="live-dot"></span>Runs on Novus shipment data (sample)</span>
-    <nav aria-label="Footer"><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="dashboard.html">Dashboard</a><a href="visibility.html">AI visibility</a></nav>
+    <span class="powered"><span class="live-dot"></span>Runs on Novus’s shipment database (sample)</span>
+    <nav aria-label="Footer"><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="visibility.html">AI visibility</a></nav>
   </div>
 </footer>
 
@@ -497,13 +497,14 @@
 <script src="assets/js/ScrollTrigger.min.js"></script>
 <script src="assets/js/SplitText.min.js"></script>
 <script src="assets/js/lenis.min.js"></script>
-<script src="data/novus-kb.js?v=3"></script>
-<script src="data/land.js?v=3"></script>
-<script src="js/templates.js?v=3"></script>
-<script src="js/engine.js?v=3"></script>
-<script src="js/site.js?v=3"></script>
-<script src="js/overview.js?v=3"></script>
-<script src="js/globe.js?v=3"></script>
-<script src="js/motion.js?v=3"></script>
+<script src="data/novus-kb.js?v=4"></script>
+<script src="js/db.js?v=4"></script>
+<script src="data/land.js?v=4"></script>
+<script src="js/templates.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/site.js?v=4"></script>
+<script src="js/overview.js?v=4"></script>
+<script src="js/globe.js?v=4"></script>
+<script src="js/motion.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,210 @@
+{
+  "_about": "SAMPLE shipment database seed for the Novus Freight demo. Every shipment, vessel, container and consignee here is invented sample data, not a real Novus job. In the live version this data lives in the platform's secure shipment database and Novus sends updates to it through the upload API or the Excel/CSV page (updates.html). Dates are YYYY-MM-DD or YYYY-MM-DDTHH:MM (Philippine time). An event with an empty date is a planned next step.",
+  "version": "seed-2026-11-28",
+  "shipments": [
+    {
+      "tracking_no": "NVF-24117", "hbl_no": "NVFHBL-24117", "container_no": "SMPL 482117-0",
+      "mode": "Sea · FCL 1x40HC", "service": "nvocc", "direction": "Import",
+      "origin": "Shanghai, China", "destination": "Manila (MICP)", "consignee": "Sample importer · Valenzuela",
+      "vessel_flight": "Sample vessel · V.118S", "eta": "2026-11-28", "status": "Customs", "boc_lane": "green", "free_time_ends": "2026-11-30",
+      "updated_at": "2026-11-27T09:15",
+      "events": [
+        { "date": "2026-11-12", "status": "Booked", "title": "Booking confirmed with the shipping line" },
+        { "date": "2026-11-15", "status": "In transit", "title": "Loaded and departed Shanghai" },
+        { "date": "2026-11-22", "status": "Arrived", "title": "Vessel arrived at MICP, container discharged" },
+        { "date": "2026-11-24", "status": "Customs", "title": "Import entry lodged in BOC e2m" },
+        { "date": "2026-11-26", "status": "Customs", "title": "Assessment done (green lane), duties computed" },
+        { "date": "2026-11-27", "status": "Customs", "title": "Waiting for duty payment confirmation" },
+        { "date": "", "status": "Released", "title": "Release and gate pass" },
+        { "date": "", "status": "Delivered", "title": "Trailer truck delivery to Valenzuela warehouse" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24093", "hbl_no": "HAWB NVF-24093", "container_no": "AWB 000-SAMPLE1",
+      "mode": "Air · 312 kg", "service": "international", "direction": "Export",
+      "origin": "Manila (NAIA)", "destination": "Tokyo Narita, Japan", "consignee": "Sample buyer · Tokyo",
+      "vessel_flight": "Sample flight", "eta": "2026-11-20", "status": "Delivered", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-21T16:40",
+      "events": [
+        { "date": "2026-11-17", "status": "Booked", "title": "Space booked, AWB issued" },
+        { "date": "2026-11-18", "status": "Customs", "title": "Export declaration cleared by BOC" },
+        { "date": "2026-11-19", "status": "In transit", "title": "Departed Manila" },
+        { "date": "2026-11-20", "status": "Arrived", "title": "Arrived Narita, handed to the consignee’s broker" },
+        { "date": "2026-11-21", "status": "Delivered", "title": "Signed for by consignee" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24130", "hbl_no": "", "container_no": "SMPL-CEB-31",
+      "mode": "Domestic sea · 6.4 CBM", "service": "domestic", "direction": "Domestic",
+      "origin": "Manila", "destination": "Cebu", "consignee": "Sample retailer · Mandaue",
+      "vessel_flight": "Sample domestic vessel", "eta": "2026-11-29", "status": "In transit", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-26T18:05",
+      "events": [
+        { "date": "2026-11-23", "status": "Booked", "title": "Cargo received in Manila" },
+        { "date": "2026-11-26", "status": "In transit", "title": "Sailed from Manila" },
+        { "date": "", "status": "Arrived", "title": "Arrival at Port of Cebu" },
+        { "date": "", "status": "Delivered", "title": "Closed van delivery to Mandaue store" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24102", "hbl_no": "NVFHBL-24102", "container_no": "SMPL-BUS-07",
+      "mode": "Sea · LCL 3.2 CBM · PEZA cargo", "service": "customs", "direction": "Import",
+      "origin": "Busan, South Korea", "destination": "Manila → Laguna ecozone", "consignee": "Sample PEZA locator · Laguna",
+      "vessel_flight": "Sample vessel · V.207W", "eta": "2026-11-27", "status": "Released", "boc_lane": "green", "free_time_ends": "",
+      "updated_at": "2026-11-27T13:20",
+      "events": [
+        { "date": "2026-11-10", "status": "Booked", "title": "Booked on LCL consolidation from Busan" },
+        { "date": "2026-11-13", "status": "In transit", "title": "Departed Busan" },
+        { "date": "2026-11-19", "status": "Arrived", "title": "Arrived Manila, devanned" },
+        { "date": "2026-11-20", "status": "Customs", "title": "PEZA documents and entry lodged" },
+        { "date": "2026-11-25", "status": "Customs", "title": "Cleared, transfer to ecozone approved" },
+        { "date": "2026-11-27", "status": "Released", "title": "Released, wing van dispatched" },
+        { "date": "", "status": "Delivered", "title": "Delivery to Laguna locator" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24121", "hbl_no": "NVFHBL-24121", "container_no": "SMPL 220121-4",
+      "mode": "Sea · FCL 1x20 · machinery", "service": "customs", "direction": "Import",
+      "origin": "Shenzhen, China", "destination": "Manila (MICP)", "consignee": "Sample machinery importer · Cavite",
+      "vessel_flight": "Sample vessel · V.044N", "eta": "2026-11-29", "status": "Customs", "boc_lane": "red", "free_time_ends": "2026-12-01",
+      "updated_at": "2026-11-27T15:30",
+      "events": [
+        { "date": "2026-11-11", "status": "Booked", "title": "Booking confirmed with the shipping line" },
+        { "date": "2026-11-14", "status": "In transit", "title": "Departed Shenzhen (Shekou)" },
+        { "date": "2026-11-21", "status": "Arrived", "title": "Arrived MICP, container discharged" },
+        { "date": "2026-11-24", "status": "Customs", "title": "Import entry lodged in BOC e2m" },
+        { "date": "2026-11-27", "status": "Customs", "title": "Red lane: physical examination scheduled", "note": "BOC exam set for 28 Nov at MICP. A Novus broker will attend." },
+        { "date": "", "status": "Released", "title": "Release after examination" },
+        { "date": "", "status": "Delivered", "title": "Trailer truck delivery to Cavite" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24109", "hbl_no": "NVFHBL-24109", "container_no": "SMPL-SIN-12",
+      "mode": "Sea · LCL 2.1 CBM · food supplements", "service": "customs", "direction": "Import",
+      "origin": "Singapore", "destination": "Manila (South Harbor)", "consignee": "Sample food distributor · Pasig",
+      "vessel_flight": "Sample vessel · V.311E", "eta": "2026-11-28", "status": "On hold", "boc_lane": "", "free_time_ends": "2026-11-29",
+      "updated_at": "2026-11-28T08:40",
+      "events": [
+        { "date": "2026-11-13", "status": "Booked", "title": "Booked on LCL consolidation from Singapore" },
+        { "date": "2026-11-16", "status": "In transit", "title": "Departed Singapore" },
+        { "date": "2026-11-22", "status": "Arrived", "title": "Arrived South Harbor, at CFS for devanning" },
+        { "date": "2026-11-25", "status": "Customs", "title": "Import entry prepared" },
+        { "date": "2026-11-26", "status": "On hold", "title": "On hold: FDA permit missing", "note": "Waiting for the client to send the FDA permit. Reminder sent." },
+        { "date": "", "status": "Released", "title": "Release and gate pass" },
+        { "date": "", "status": "Delivered", "title": "Small truck delivery to Pasig" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24126", "hbl_no": "NVFHBL-24126", "container_no": "SMPL 774126-9",
+      "mode": "Sea · FCL 1x40 reefer · perishable", "service": "customs", "direction": "Import",
+      "origin": "Ho Chi Minh City, Vietnam", "destination": "Manila (MICP)", "consignee": "Sample perishables importer · Valenzuela",
+      "vessel_flight": "Sample vessel · V.502S", "eta": "2026-11-29", "status": "Customs", "boc_lane": "yellow", "free_time_ends": "2026-11-30",
+      "updated_at": "2026-11-28T10:05",
+      "events": [
+        { "date": "2026-11-17", "status": "Booked", "title": "Reefer booking confirmed" },
+        { "date": "2026-11-20", "status": "In transit", "title": "Departed Ho Chi Minh City, reefer plugged in" },
+        { "date": "2026-11-25", "status": "Arrived", "title": "Arrived MICP, reefer monitored at the yard" },
+        { "date": "2026-11-26", "status": "Customs", "title": "Import entry lodged in BOC e2m" },
+        { "date": "2026-11-28", "status": "Customs", "title": "Yellow lane: document check", "note": "BOC asked for the original certificate of origin." },
+        { "date": "", "status": "Released", "title": "Release and gate pass" },
+        { "date": "", "status": "Delivered", "title": "Reefer trailer delivery to Valenzuela cold storage" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24119", "hbl_no": "NVFHBL-24119", "container_no": "SMPL-KHH-BB3",
+      "mode": "Sea · breakbulk · project cargo", "service": "customs", "direction": "Import",
+      "origin": "Kaohsiung, Taiwan", "destination": "Manila (South Harbor)", "consignee": "Sample construction firm · Taguig",
+      "vessel_flight": "Sample vessel · V.019W", "eta": "2026-12-02", "status": "Customs", "boc_lane": "", "free_time_ends": "2026-12-03",
+      "updated_at": "2026-11-27T11:10",
+      "events": [
+        { "date": "2026-11-15", "status": "Booked", "title": "Breakbulk space confirmed" },
+        { "date": "2026-11-19", "status": "In transit", "title": "Loaded and departed Kaohsiung" },
+        { "date": "2026-11-25", "status": "Arrived", "title": "Arrived South Harbor, cargo discharged" },
+        { "date": "2026-11-27", "status": "Customs", "title": "Import entry lodged in BOC e2m, waiting for assessment" },
+        { "date": "", "status": "Released", "title": "Release and gate pass" },
+        { "date": "", "status": "Delivered", "title": "Trailer delivery to the Taguig site" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24133", "hbl_no": "HAWB NVF-24133", "container_no": "AWB 000-SAMPLE7",
+      "mode": "Air · 85 kg", "service": "international", "direction": "Import",
+      "origin": "Incheon, South Korea", "destination": "Manila (NAIA)", "consignee": "Sample electronics trader · Makati",
+      "vessel_flight": "Sample flight", "eta": "2026-11-27", "status": "Arrived", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-27T19:25",
+      "events": [
+        { "date": "2026-11-25", "status": "Booked", "title": "Space booked, AWB issued" },
+        { "date": "2026-11-26", "status": "In transit", "title": "Departed Incheon" },
+        { "date": "2026-11-27", "status": "Arrived", "title": "Arrived NAIA, entry being prepared" },
+        { "date": "", "status": "Customs", "title": "Import entry and assessment" },
+        { "date": "", "status": "Delivered", "title": "Delivery to Makati office" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24138", "hbl_no": "NVFHBL-24138", "container_no": "",
+      "mode": "Sea · FCL 2x40HC", "service": "nvocc", "direction": "Export",
+      "origin": "Manila (MICP)", "destination": "Los Angeles, United States", "consignee": "Sample buyer · California",
+      "vessel_flight": "Sample vessel · V.903E", "eta": "2026-12-22", "status": "Booked", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-26T14:00",
+      "events": [
+        { "date": "2026-11-26", "status": "Booked", "title": "Booking confirmed, sails 2 Dec" },
+        { "date": "", "status": "Customs", "title": "Export declaration" },
+        { "date": "", "status": "In transit", "title": "Departure from Manila" },
+        { "date": "", "status": "Arrived", "title": "Arrival at Los Angeles" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24141", "hbl_no": "", "container_no": "",
+      "mode": "Domestic land · small truck", "service": "trucking", "direction": "Domestic",
+      "origin": "Manila (Binondo)", "destination": "Santa Rosa, Laguna", "consignee": "Sample online seller · Santa Rosa",
+      "vessel_flight": "Sample small truck", "eta": "2026-11-29", "status": "Booked", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-28T09:30",
+      "events": [
+        { "date": "2026-11-28", "status": "Booked", "title": "Truck booked, pickup tomorrow morning" },
+        { "date": "", "status": "In transit", "title": "Pickup in Manila" },
+        { "date": "", "status": "Delivered", "title": "Delivery to Santa Rosa" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24114", "hbl_no": "HAWB NVF-24114", "container_no": "AWB 000-SAMPLE4",
+      "mode": "Air · 640 kg", "service": "international", "direction": "Export",
+      "origin": "Clark (CRK)", "destination": "Tokyo Narita, Japan", "consignee": "Sample buyer · Chiba",
+      "vessel_flight": "Sample flight", "eta": "2026-11-28", "status": "In transit", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-27T22:50",
+      "events": [
+        { "date": "2026-11-24", "status": "Booked", "title": "Space booked, AWB issued" },
+        { "date": "2026-11-26", "status": "Customs", "title": "Export declaration cleared by BOC" },
+        { "date": "2026-11-27", "status": "In transit", "title": "Departed Clark" },
+        { "date": "", "status": "Arrived", "title": "Arrival at Narita" },
+        { "date": "", "status": "Delivered", "title": "Handover to the consignee’s broker" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24098", "hbl_no": "NVFHBL-24098", "container_no": "SMPL-NGB-22",
+      "mode": "Sea · LCL 4.8 CBM", "service": "international", "direction": "Import",
+      "origin": "Ningbo, China", "destination": "Manila (MICP)", "consignee": "Sample retail chain · Quezon City",
+      "vessel_flight": "Sample vessel · V.233S", "eta": "2026-11-26", "status": "Delivered", "boc_lane": "green", "free_time_ends": "",
+      "updated_at": "2026-11-27T17:10",
+      "events": [
+        { "date": "2026-11-06", "status": "Booked", "title": "Booked on LCL consolidation from Ningbo" },
+        { "date": "2026-11-09", "status": "In transit", "title": "Departed Ningbo" },
+        { "date": "2026-11-17", "status": "Arrived", "title": "Arrived MICP, at CFS for devanning" },
+        { "date": "2026-11-19", "status": "Customs", "title": "Import entry lodged, green lane" },
+        { "date": "2026-11-24", "status": "Released", "title": "Released, closed van dispatched" },
+        { "date": "2026-11-27", "status": "Delivered", "title": "Delivered and signed for, POD on file" }
+      ]
+    },
+    {
+      "tracking_no": "NVF-24135", "hbl_no": "", "container_no": "SMPL-DVO-08",
+      "mode": "Domestic sea · 10.2 CBM", "service": "domestic", "direction": "Domestic",
+      "origin": "Manila", "destination": "Davao", "consignee": "Sample hardware chain · Davao",
+      "vessel_flight": "Sample domestic vessel", "eta": "2026-12-01", "status": "In transit", "boc_lane": "", "free_time_ends": "",
+      "updated_at": "2026-11-27T07:45",
+      "events": [
+        { "date": "2026-11-24", "status": "Booked", "title": "Cargo received in Manila" },
+        { "date": "2026-11-27", "status": "In transit", "title": "Sailed from Manila" },
+        { "date": "", "status": "Arrived", "title": "Arrival at Davao (Sasa)" },
+        { "date": "", "status": "Delivered", "title": "Wing van delivery to the Davao store" }
+      ]
+    }
+  ]
+}

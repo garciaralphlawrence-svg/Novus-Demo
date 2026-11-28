@@ -3,7 +3,7 @@
 //   - schema.org JSON-LD (Organization + Service + FAQPage) in index.html
 //   - static service cards, FAQ, ports and contact HTML in index.html
 //   - llms.txt
-// Usage (from the repo root):  node novus/tools/build.mjs
+// Usage (from the repo root):  node tools/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';

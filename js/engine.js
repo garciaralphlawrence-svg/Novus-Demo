@@ -152,7 +152,10 @@
   /* ---------- reply ---------- */
   var ctx = { lastService: null, lastLine: null, lastDest: null, lastIntent: null, lastQty: {}, lang: 'en', turns: 0 };
   function L(en, tl) { return ctx.lang === 'tl' && tl ? tl : en; }
-  function shipment(no) { for (var i = 0; i < N.shipments.length; i++) if (N.shipments[i].no === no) return N.shipments[i]; return null; }
+  /* shipments come only from the shipment database (js/db.js), never from the knowledge base */
+  function DB() { return root.ShipmentDB || null; }
+  function shipment(no) { return DB() ? DB().get(no) : null; }
+  var SRC_DB = 'Novus shipment database (sample)';
   function docsFor(svc, line) {
     if (line && line.id === 'peza') return N.documents.peza;
     if (line && line.estimate === 'air') return N.documents.air;
@@ -167,7 +170,9 @@
     ctx.turns++;
     ctx.lang = 'en'; // Novus AI always replies in English (it still understands Tagalog/Taglish questions)
 
-    var no = trackNo(q), off = findOffer(P), svc = off.svc, line = off.line, notL = findNot(P);
+    var no = trackNo(q);
+    if (!no && DB() && /\d{3,}/.test(q)) { var byRef = DB().find(q); if (byRef) no = byRef.no; }   // HBL/HAWB or container/AWB number
+    var off = findOffer(P), svc = off.svc, line = off.line, notL = findNot(P);
     var dests = findDests(P), dest = regionOf(dests), qty = findQty(P);
     if (notL && notL.len > off.len) { svc = null; line = null; } else if (notL && off.len >= notL.len) notL = null;
     var S = {}; Object.keys(V).forEach(function (k) { S[k] = score(P, V[k]); });
@@ -212,24 +217,25 @@
     switch (intent) {
       case 'track': {
         if (!no) {
-          out.text = L('Sure. What’s your Novus tracking number? It starts with NVF-.', 'Sige po. Ano po ang tracking number ninyo? Nagsisimula ito sa NVF-.');
-          out.chips = N.shipments.slice(0, 3).map(function (s) { return 'Track ' + s.no; });
-          out.source = 'Tracking › Novus shipment records (sample)';
+          out.text = L('Sure. What’s your Novus tracking number? It starts with NVF-. You can also use your HBL or container number.', 'Sige po. Ano po ang tracking number ninyo? Nagsisimula ito sa NVF-.');
+          out.chips = (DB() ? DB().list().slice(0, 3) : []).map(function (s) { return 'Track ' + s.no; });
+          out.source = SRC_DB;
           break;
         }
         var sh = shipment(no);
         if (!sh) {
-          out.text = L('I couldn’t find ' + no + ' in the shipment records. Please check the number, or I can connect you to the Novus team.', 'Wala po akong makitang ' + no + ' sa shipment records. Pakicheck po ang number, o ikokonekta ko kayo sa Novus team.');
+          out.text = L('I couldn’t find ' + no + ' in the shipment database. Please check the number, or I can connect you to the Novus team.', 'Wala po akong makitang ' + no + ' sa shipment database. Pakicheck po ang number, o ikokonekta ko kayo sa Novus team.');
           out.cards.push({ type: 'handoff' }); out.chips = ['Track NVF-24117', 'Talk to a person'];
-          out.source = 'Tracking › Novus shipment records (sample)';
+          out.source = SRC_DB;
           break;
         }
-        var now = sh.events.filter(function (e) { return e[3] === 'now'; })[0] || sh.events[sh.events.length - 1];
-        out.text = L(sh.no + ' is at “' + now[0] + '”: ' + now[2].charAt(0).toLowerCase() + now[2].slice(1) + '. ' + sh.eta + '.',
-          'Ang ' + sh.no + ' ay nasa “' + now[0] + '” na: ' + now[2].charAt(0).toLowerCase() + now[2].slice(1) + '. ' + sh.eta + '.');
+        var now = sh.events.filter(function (e) { return e[3] === 'now'; })[0] || sh.events.filter(function (e) { return e[5]; }).pop() || sh.events[sh.events.length - 1];
+        var nowTxt = now ? now[2].charAt(0).toLowerCase() + now[2].slice(1) : 'no steps recorded yet';
+        out.text = L(sh.no + ' is at “' + sh.status + '”: ' + nowTxt + (sh.lane && sh.stage === 'customs' ? ' (BOC ' + sh.lane + ' lane)' : '') + '. ' + sh.eta + '.',
+          'Ang ' + sh.no + ' ay nasa “' + sh.status + '” na: ' + nowTxt + '. ' + sh.eta + '.');
         out.cards.push({ type: 'track', sh: sh });
         out.chips = sh.stage === 'customs' ? [L('What does assessment mean?', 'Ano ibig sabihin ng assessment?'), 'Talk to a person'] : ['Track another shipment', 'Talk to a person'];
-        out.source = 'Tracking › Novus shipment ' + sh.no + ' (sample data)';
+        out.source = SRC_DB + ' › ' + sh.no + (sh.updatedLabel ? ' · updated ' + sh.updatedLabel : '');
         break;
       }
       case 'service': {

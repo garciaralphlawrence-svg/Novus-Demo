@@ -88,7 +88,9 @@
       return st;
     });
   }
-  window.NovusUtil = { svcById: svcById, quoteUrl: quoteUrl, STAGES: STAGES, stageState: stageState };
+  function statusPill(sh) { return sh.stage === 'delivered' ? 'ok' : (sh.hold || sh.lane === 'red') ? 'bad' : sh.stage === 'customs' ? 'warn' : 'acc'; }
+  function dbReady() { return window.ShipmentDB ? window.ShipmentDB.ready() : Promise.resolve(); }
+  window.NovusUtil = { svcById: svcById, quoteUrl: quoteUrl, STAGES: STAGES, stageState: stageState, statusPill: statusPill, dbReady: dbReady };
 
   /* ---------- answer cards ---------- */
   function card(c, ctx) {
@@ -134,8 +136,8 @@
         break;
       }
       case 'track': {
-        var sh = c.sh, st = stageState(sh), now = sh.events.filter(function (x) { return x[3] === 'now'; })[0] || sh.events[sh.events.length - 1];
-        h = '<div class="acard"><div class="acard-h"><h4 class="mono">' + esc(sh.no) + '</h4><span class="pill ' + (sh.stage === 'delivered' ? 'ok' : sh.stage === 'customs' ? 'warn' : 'acc') + '"><span class="dot"></span>' + esc(now[0]) + '</span></div>' +
+        var sh = c.sh, st = stageState(sh), now = sh.events.filter(function (x) { return x[3] === 'now'; })[0] || sh.events.filter(function (x) { return x[5]; }).pop() || ['', '', 'No steps recorded yet', '', ''];
+        h = '<div class="acard"><div class="acard-h"><h4 class="mono">' + esc(sh.no) + '</h4><span class="pill ' + statusPill(sh) + '"><span class="dot"></span>' + esc(sh.status) + '</span></div>' +
           '<div class="acard-b"><div class="mini-pipe">' + st.map(function (x) { return '<i class="' + (x === 'skip' ? 'done' : x) + '"></i>'; }).join('') + '</div>' +
           '<div class="mini-labels">' + STAGES.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' +
           '<dl class="kv"><dt>Route</dt><dd>' + esc(sh.origin) + ' → ' + esc(sh.destination) + '</dd><dt>Mode</dt><dd>' + esc(sh.mode) + '</dd><dt>Latest</dt><dd>' + esc(now[2]) + (now[1] ? ' · ' + esc(now[1]) : '') + '</dd><dt>ETA</dt><dd>' + esc(sh.eta) + '</dd></dl></div>' +
@@ -227,12 +229,13 @@
     $$('.chips', this.log).forEach(function (c) { c.remove(); });
     var me = document.createElement('div'); me.className = 'msg me'; me.textContent = q; this.log.appendChild(me);
     this.lines.push(['me', q]);
-    var r = AI.reply(q); logQ(q, r);
     var bot = document.createElement('div'); bot.className = 'msg bot';
     bot.innerHTML = '<span class="av">' + ICON.spark + '</span><div class="body"><div class="thinking" aria-label="Novus AI is thinking"><i></i><i></i><i></i></div></div>';
     this.log.appendChild(bot); this.scroll();
     var body = $('.body', bot);
-    setTimeout(function () {
+    setTimeout(function () { dbReady().then(answer, answer); }, reduce ? 0 : 420 + Math.random() * 280);
+    function answer() {
+      var r = AI.reply(q); logQ(q, r);
       body.innerHTML = '<div class="txt"></div>';
       var txt = $('.txt', body), words = r.text.split(' '), i = 0, step = Math.max(8, Math.min(30, 1500 / words.length));
       var finish = function () {
@@ -254,7 +257,7 @@
         if (i % 4 === 0) self.scroll();
         setTimeout(tick, step);
       })();
-    }, reduce ? 0 : 420 + Math.random() * 280);
+    }
   };
   window.NovusChat = Chat;
 

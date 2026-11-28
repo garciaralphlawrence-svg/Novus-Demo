@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/novus.css?v=3">
-<link rel="stylesheet" href="css/studio.css?v=3">
+<link rel="stylesheet" href="css/novus.css?v=4">
+<link rel="stylesheet" href="css/studio.css?v=4">
 </head>
 <body data-page="track">
 <header class="nav">
@@ -37,7 +37,7 @@
     <a href="track.html" aria-current="page">Track</a>
     <a href="quote.html">Get a quote</a>
     <span class="sep" aria-hidden="true"></span><span class="team">Team</span>
-    <a href="dashboard.html">Dashboard</a>
+    <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a>
     <a href="visibility.html">AI visibility</a>
   </nav>
   <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
@@ -45,17 +45,17 @@
 <nav class="mnav" aria-label="Mobile">
   <a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html" aria-current="page">Track</a><a href="quote.html">Get a quote</a>
   <small>For the Novus team</small>
-  <a href="dashboard.html">Dashboard</a><a href="visibility.html">AI visibility</a>
+  <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="visibility.html">AI visibility</a>
 </nav>
 <main class="page">
 <div class="wrap">
   <section class="track-hero">
     <p class="eyebrow">Track a shipment</p>
     <h1 class="h1" style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Where is my cargo?</h1>
-    <p class="lead" style="margin-top:12px">Every step comes straight from Novus’s shipment records, including the Bureau of Customs steps.</p>
+    <p class="lead" style="margin-top:12px">Every step comes from Novus’s shipment database, including the Bureau of Customs steps. Novus sends each update to it through the upload API or an Excel/CSV upload.</p>
     <form class="track-form" id="trackForm" autocomplete="off">
-      <label class="sr" for="trackNo">Tracking number</label>
-      <input id="trackNo" placeholder="NVF-24117" maxlength="12">
+      <label class="sr" for="trackNo">Tracking, HBL or container number</label>
+      <input id="trackNo" placeholder="NVF-24117" maxlength="24">
       <button class="btn lg" type="submit">Track</button>
     </form>
     <div class="samples" id="samples"><span>Sample numbers:</span></div>
@@ -65,17 +65,18 @@
 </main>
 <footer class="foot">
   <p>Demo platform for Novus Freight Inc. by Likha Studio. Company facts are from nfiph.com; shipments, rates and dashboard numbers are sample data.</p>
-  <nav aria-label="Footer"><a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="dashboard.html">Dashboard</a><a href="visibility.html">AI visibility</a></nav>
+  <nav aria-label="Footer"><a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="visibility.html">AI visibility</a></nav>
 </footer>
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/ScrollTrigger.min.js"></script>
 <script src="assets/js/SplitText.min.js"></script>
 <script src="assets/js/lenis.min.js"></script>
-<script src="data/novus-kb.js?v=3"></script>
-<script src="js/templates.js?v=3"></script>
-<script src="js/engine.js?v=3"></script>
-<script src="js/site.js?v=3"></script>
-<script src="js/track.js?v=3"></script>
-<script src="js/motion.js?v=3"></script>
+<script src="data/novus-kb.js?v=4"></script>
+<script src="js/db.js?v=4"></script>
+<script src="js/templates.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/site.js?v=4"></script>
+<script src="js/track.js?v=4"></script>
+<script src="js/motion.js?v=4"></script>
 </body>
 </html>

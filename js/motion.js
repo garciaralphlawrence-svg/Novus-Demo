@@ -230,7 +230,7 @@
     enter($$('main .eyebrow, main .h1 ~ .lead, .track-form, .samples').filter(function (e) { return !e.closest('.reveal'); }), { delay: 0.2 });
     if (page === 'quote') enter($$('.q-grid > *'), { delay: 0.35, y: 40, stagger: 0.12, dur: 1 });
   }
-  if (page === 'dashboard' || page === 'visibility') {
+  function appEnter() {
     enter($$('.side nav a'), { x: -14, y: 0, stagger: 0.04, delay: 0.1, dur: 0.6 });
     var top = $('.main .top h1'); if (top) lines(top, { delay: 0.05 });
     var bm = $('.briefing .b-main, #vMain');
@@ -240,10 +240,13 @@
     var rest = $$('.main > section').filter(function (s) { return !s.classList.contains('briefing'); });
     rest.forEach(function (s, i) {
       var kids = s.classList.contains('card') ? [s] : $$(':scope > *', s);
-      if (i < 2) enter(kids, { delay: 0.35 + i * 0.12, y: 34 });
+      if (i < 2 || page === 'updates') enter(kids, { delay: 0.35 + Math.min(i, 4) * 0.12, y: 34 });   // work page: everything enters on load
       else kids.forEach(function (k) { G.fromTo(k, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: ST ? { trigger: k, start: 'top 92%', once: true } : undefined, clearProps: 'transform,opacity,visibility' }); });
     });
   }
+  if (page === 'visibility') appEnter();
+  // pages that show shipment data wait for the shipment database, so the briefing text is there to animate
+  if (page === 'dashboard' || page === 'updates') (window.ShipmentDB ? window.ShipmentDB.ready() : Promise.resolve()).then(appEnter, appEnter);
 
   /* safety net: anything still hidden after 7s (and on screen) is shown */
   setTimeout(function () {
