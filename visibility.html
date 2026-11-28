@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<title>AI visibility · Novus Freight Inc.</title>
+<meta name="description" content="How visible Novus Freight is in AI assistants such as ChatGPT, Gemini, Claude and Perplexity, and what is implemented to improve it.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/novus-logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Novus Freight Inc.">
+<meta property="og:title" content="AI visibility · Novus Freight Inc.">
+<meta property="og:description" content="How visible Novus Freight is in AI assistants such as ChatGPT, Gemini, Claude and Perplexity, and what is implemented to improve it.">
+<meta property="og:url" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/visibility.html">
+<meta property="og:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/novus.css?v=3">
+<link rel="stylesheet" href="css/studio.css?v=3">
+</head>
+<body data-page="visibility">
+<div class="app">
+<aside class="side">
+  <a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a>
+  <nav aria-label="Team">
+    <small>Management</small>
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"/></svg>Operations</a>
+    <a href="visibility.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>AI visibility</a>
+    <small>Customer side</small>
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Website</a>
+    <a href="ask.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Novus AI</a>
+    <a href="track.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Tracking</a>
+    <a href="quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Quote form</a>
+  </nav>
+  <div class="side-foot"><div class="conn-mini"><span class="live-dot"></span><span>Shipment system connected<br><small>read-only · sample data</small></span></div></div>
+</aside>
+<div class="mtop"><a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a><nav aria-label="Team mobile"><a href="dashboard.html">Operations</a><a href="visibility.html" class="on">AI visibility</a><a href="index.html">Website</a></nav></div>
+<main class="main">
+  <header class="top">
+    <div><h1>AI visibility</h1><p>Does Novus come up when people ask ChatGPT, Gemini, Claude or Perplexity? <span class="pill sim">Simulated sample</span></p></div>
+  </header>
+  <section class="briefing" aria-label="AI verdict">
+    <span class="ai-badge">AI verdict</span>
+    <p class="b-main" id="vMain"></p>
+  </section>
+  <section class="card">
+    <div class="c-head"><div><h2>What AI assistants can read on nfiph.com today</h2><p>Checked 27 Nov 2026 by fetching the raw page the way a crawler does</p></div><span class="pill ok">Real check</span></div>
+    <div class="bas" id="bas"></div>
+    <div class="ba" id="ba" style="margin-top:18px"></div>
+  </section>
+  <section class="vis-top">
+    <div class="card"><div class="c-head"><div><h2>AI Visibility Score</h2><p>How often Novus is mentioned across test prompts</p></div></div><div class="score" id="score"></div></div>
+    <div class="card"><div class="c-head"><div><h2>By AI assistant</h2><p>Share of test prompts where Novus is named</p></div><span class="pill sim">Simulated</span></div><div class="engines" id="engines"></div><p class="sim-note" style="margin-top:12px">The live version runs these prompts every week and records the real answers.</p></div>
+  </section>
+  <section class="card">
+    <div class="c-head"><div><h2>What people ask AI</h2><p>Sample prompts a shipper in the Philippines might type, and whether Novus is mentioned</p></div><span class="pill sim">Simulated results</span></div>
+    <div class="tbl-wrap"><table class="tbl" id="prompts"></table></div>
+  </section>
+  <section class="g2b">
+    <div class="card"><div class="c-head"><div><h2>What we implement</h2><p>The checklist that helps AI assistants understand and recommend Novus</p></div></div><ul class="checklist" id="checklist"></ul></div>
+    <div class="card">
+      <div class="c-head"><div><h2>How an AI reads Novus</h2><p>Generated from the same data file as the website and Novus AI</p></div><div class="tabs" role="tablist"><button class="on" data-v="llms" role="tab">llms.txt</button><button data-v="ld" role="tab">JSON-LD</button><button data-v="ans" role="tab">Sample AI answer</button></div></div>
+      <div id="vView"></div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/SplitText.min.js"></script>
+<script src="data/novus-kb.js?v=3"></script>
+<script src="js/templates.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/site.js?v=3"></script>
+<script src="js/visibility.js?v=3"></script>
+<script src="js/motion.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<title>Ask Novus AI · Novus Freight Inc.</title>
+<meta name="description" content="Ask Novus Freight Inc. anything about its services, history, accreditations and shipments, .">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/novus-logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Novus Freight Inc.">
+<meta property="og:title" content="Ask Novus AI · Novus Freight Inc.">
+<meta property="og:description" content="Ask Novus Freight Inc. anything about its services, history, accreditations and shipments, .">
+<meta property="og:url" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/ask.html">
+<meta property="og:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/novus.css?v=3">
+<link rel="stylesheet" href="css/studio.css?v=3">
+</head>
+<body data-page="ask">
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="Novus Freight Inc. home">
+    <img class="logo-dark" src="assets/novus-lockup.png" alt="Novus Freight Inc." width="170" height="40"><img class="logo-light" src="assets/novus-lockup-light.png" alt="" width="170" height="40">
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="index.html">Overview</a>
+    <a href="ask.html" aria-current="page">Ask Novus AI</a>
+    <a href="track.html">Track</a>
+    <a href="quote.html">Get a quote</a>
+    <span class="sep" aria-hidden="true"></span><span class="team">Team</span>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="visibility.html">AI visibility</a>
+  </nav>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<nav class="mnav" aria-label="Mobile">
+  <a href="index.html">Overview</a><a href="ask.html" aria-current="page">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Get a quote</a>
+  <small>For the Novus team</small>
+  <a href="dashboard.html">Dashboard</a><a href="visibility.html">AI visibility</a>
+</nav>
+<main class="page">
+<div class="wrap ask-shell">
+  <aside class="ask-side">
+    <div>
+      <p class="eyebrow">Novus AI</p>
+      <h1 style="margin-top:8px">Ask anything about Novus Freight. Skip the browsing.</h1>
+      <p style="margin-top:10px">Services, cargo types, company story, accreditations, contacts and shipment status, answered in clear English. Every answer shows where it came from.</p>
+    </div>
+    <div class="card">
+      <h3>Try these</h3>
+      <div class="try">
+        <button data-ask="Do you handle perishable cargo?"><small>Instant yes</small>Do you handle perishable cargo?</button>
+        <button data-ask="PEZA cargo?"><small>Cargo type</small>PEZA cargo?</button>
+        <button data-ask="Can you handle triangular shipments?"><small>Service line</small>Can you handle triangular shipments?</button>
+        <button data-ask="Do you have wing vans?"><small>Trucking</small>Do you have wing vans?</button>
+        <button data-ask="Do you do DDP?"><small>Trade terms</small>Do you do DDP?</button>
+        <button data-ask="How much for that?"><small>Follow-up · demo ballpark</small>How much for that?</button>
+        <button data-ask="Do you offer warehousing?"><small>Not on their list · honest answer</small>Do you offer warehousing?</button>
+        <button data-ask="Tell me about Novus"><small>Company story</small>Tell me about Novus</button>
+        <button data-ask="Are you accredited?"><small>Accreditations</small>Are you accredited?</button>
+        <button data-ask="Track NVF-24117"><small>Tracking (sample)</small>Track NVF-24117</button>
+        <button data-ask="Who won the game last night?"><small>Off-topic · scope limit</small>Who won the game last night?</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>What Novus AI knows</h3>
+      <div class="kb-src" id="kbStats"></div>
+      <p style="margin-top:10px;font-size:12.5px">All from one file Novus can update. Questions it can’t answer go to the team dashboard as content gaps.</p>
+    </div>
+  </aside>
+  <section class="ask-main" aria-label="Chat with Novus AI">
+    <div class="panel-head">
+      <span class="av" id="askAv" style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center"></span>
+      <div class="grow"><b>Novus AI</b><small>Answers from Novus’s information only</small></div>
+      <span id="askEngine"></span>
+      <button class="full" id="newChat" type="button" style="font-size:12px;color:#c9d2e0;padding:6px 8px;border-radius:8px">New chat</button>
+    </div>
+    <div id="askChat" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+  </section>
+</div>
+</main>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/SplitText.min.js"></script>
+<script src="data/novus-kb.js?v=3"></script>
+<script src="js/templates.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/site.js?v=3"></script>
+<script src="js/ask.js?v=3"></script>
+<script src="js/motion.js?v=3"></script>
+</body>
+</html>
