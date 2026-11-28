@@ -52,7 +52,7 @@
   };
 
   var period = 30;
-  $('#dUpd').textContent = 'Synced from Novus’s system at 9:15 AM (sample)';
+  $('#dUpd').textContent = 'Last shipment update received at 9:15 AM (sample)';
 
   function spark(up) {
     var pts = [], v = 50; for (var i = 0; i < 14; i++) { v += (rnd() - (up ? 0.38 : 0.6)) * 14; v = Math.max(8, Math.min(92, v)); pts.push(v); }

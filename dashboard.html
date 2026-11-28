@@ -40,7 +40,7 @@
     <a href="track.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Tracking</a>
     <a href="quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Quote form</a>
   </nav>
-  <div class="side-foot"><div class="conn-mini"><span class="live-dot"></span><span>Shipment system connected<br><small>read-only · sample data</small></span></div></div>
+  <div class="side-foot"><div class="conn-mini"><span class="live-dot"></span><span>Shipment database<br><small>secure · sample data</small></span></div></div>
 </aside>
 <div class="mtop"><a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a><nav aria-label="Team mobile"><a href="dashboard.html" class="on">Operations</a><a href="visibility.html">AI visibility</a><a href="index.html">Website</a></nav></div>
 <main class="main" id="main">
@@ -77,9 +77,9 @@
   </section>
   <section class="card conn" id="connection">
     <div>
-      <div class="c-head" style="margin-bottom:4px"><div><h2>Connection to Novus’s system</h2><p>How this dashboard gets its numbers</p></div><span class="pill ok"><span class="dot"></span>Read-only</span></div>
-      <div class="conn-flow"><span>Novus’s ERP</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span>Read-only export / API endpoint</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span>Novus AI + this dashboard</span></div>
-      <p style="color:var(--muted);font-size:14px">The live version reads jobs, milestones, customs status, quotes and invoices from Novus’s ERP every 15 minutes through a read-only export or API key. It never writes back, so Novus’s records stay the single source of truth. This preview uses sample data.</p>
+      <div class="c-head" style="margin-bottom:4px"><div><h2>Shipment database</h2><p>How this dashboard gets its numbers</p></div><span class="pill ok"><span class="dot"></span>Secure</span></div>
+      <div class="conn-flow"><span>Novus’s team or system</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span>Secure upload API or Excel/CSV upload</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span>Shipment database → tracking, Novus AI and this dashboard</span></div>
+      <p style="color:var(--muted);font-size:14px">In the live version, Novus sends shipment updates (jobs, milestones, customs status, quotes) into the platform’s secure database, either automatically from its system through the upload API or by staff uploading an Excel/CSV file. The tracking page, Novus AI and this dashboard show each update as soon as it arrives. This preview uses sample data.</p>
     </div>
     <ul>
       <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Shipments and milestones (Booked to Delivered)</li>
