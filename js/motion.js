@@ -225,10 +225,11 @@
     enter($$('.ask-side .try button'), { y: 12, stagger: 0.035, delay: 0.4, dur: 0.6 });
     enter([$('.ask-main')], { y: 40, delay: 0.15, dur: 1.1 });
   }
-  if (page === 'track' || page === 'quote') {
+  if (page === 'track' || page === 'quote' || page === 'careers') {
     var th = $('main .h1'); if (th) lines(th, { delay: 0.05 });
-    enter($$('main .eyebrow, main .h1 ~ .lead, .track-form, .samples').filter(function (e) { return !e.closest('.reveal'); }), { delay: 0.2 });
+    enter($$('main .cr-hero .eyebrow, main .h1 ~ .lead, .track-form, .samples').concat(page === 'careers' ? [] : $$('main .eyebrow')).filter(function (e) { return !e.closest('.reveal'); }), { delay: 0.2 });
     if (page === 'quote') enter($$('.q-grid > *'), { delay: 0.35, y: 40, stagger: 0.12, dur: 1 });
+    if (page === 'careers') { enter($$('.cr-values li'), { delay: 0.3, y: 20, stagger: 0.06 }); enter($$('.cr-head, .cr-job'), { delay: 0.45, y: 34, stagger: 0.06, dur: 0.9 }); }
   }
   function appEnter() {
     enter($$('.side nav a'), { x: -14, y: 0, stagger: 0.04, delay: 0.1, dur: 0.6 });
@@ -244,7 +245,7 @@
       else kids.forEach(function (k) { G.fromTo(k, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: ST ? { trigger: k, start: 'top 92%', once: true } : undefined, clearProps: 'transform,opacity,visibility' }); });
     });
   }
-  if (page === 'visibility') appEnter();
+  if (page === 'visibility' || page === 'applicants') appEnter();
   // pages that show shipment data wait for the shipment database, so the briefing text is there to animate
   if (page === 'dashboard' || page === 'updates') (window.ShipmentDB ? window.ShipmentDB.ready() : Promise.resolve()).then(appEnter, appEnter);
 

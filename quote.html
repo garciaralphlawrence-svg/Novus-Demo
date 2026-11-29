@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <title>Get a quote · Novus Freight Inc.</title>
-<meta name="description" content="Request a freight quote from Novus Freight and see an instant ballpark estimate.">
+<meta name="description" content="Request a freight quote from Novus Freight. The team replies with the actual rate for your shipment.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0f44">
 <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Novus Freight Inc.">
 <meta property="og:title" content="Get a quote · Novus Freight Inc.">
-<meta property="og:description" content="Request a freight quote from Novus Freight and see an instant ballpark estimate.">
+<meta property="og:description" content="Request a freight quote from Novus Freight. The team replies with the actual rate for your shipment.">
 <meta property="og:url" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/quote.html">
 <meta property="og:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
 <meta property="og:image:width" content="1200">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/novus.css?v=4">
-<link rel="stylesheet" href="css/studio.css?v=4">
+<link rel="stylesheet" href="css/novus.css?v=5">
+<link rel="stylesheet" href="css/studio.css?v=5">
 </head>
 <body data-page="quote">
 <header class="nav">
@@ -35,24 +35,24 @@
     <a href="index.html">Overview</a>
     <a href="ask.html">Ask Novus AI</a>
     <a href="track.html">Track</a>
-    <a href="quote.html" aria-current="page">Get a quote</a>
+    <a href="quote.html" aria-current="page">Get a quote</a><a href="careers.html">Careers</a>
     <span class="sep" aria-hidden="true"></span><span class="team">Team</span>
-    <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a>
+    <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="applicants.html">Applicants</a>
     <a href="visibility.html">AI visibility</a>
   </nav>
   <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 <nav class="mnav" aria-label="Mobile">
-  <a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html" aria-current="page">Get a quote</a>
+  <a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html" aria-current="page">Get a quote</a><a href="careers.html">Careers</a>
   <small>For the Novus team</small>
-  <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="visibility.html">AI visibility</a>
+  <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a>
 </nav>
 <main class="page">
 <div class="wrap">
   <section style="padding-top:24px">
     <p class="eyebrow">Get a quote</p>
     <h1 class="h1" style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Request a quote<br>from Novus Freight.</h1>
-    <p class="lead" style="margin-top:12px">Fill in what you know and send it to Novus. The panel shows how an instant ballpark would work; in this demo it uses sample market ranges, not Novus’s rates.</p>
+    <p class="lead" style="margin-top:12px">Fill in what you know and send it to Novus. The team checks your shipment and replies with the actual rate.</p>
   </section>
   <div class="q-grid">
     <form class="card qform" id="qform" novalidate>
@@ -95,30 +95,34 @@
       <datalist id="places"></datalist>
     </form>
     <aside class="est" aria-live="polite">
-      <span class="pill">Demo estimate · not Novus’s rates</span>
-      <div class="est-num" id="estNum">—</div>
-      <p class="est-sub" id="estSub">Choose a service to see a ballpark.</p>
+      <span class="pill">Your request</span>
+      <div class="est-num est-svc" id="estNum">—</div>
+      <p class="est-sub" id="estSub">Choose a service to start.</p>
       <ul class="est-lines" id="estLines"></ul>
-      <p class="est-note" id="estNote"></p>
+      <ol class="est-steps">
+        <li><b>You send the request</b><span>It goes straight to the Novus team.</span></li>
+        <li><b>Novus checks your shipment</b><span>Route, size, cargo type and documents.</span></li>
+        <li><b>You get the actual rate</b><span>By email or phone, with what is included.</span></li>
+      </ol>
       <div class="est-ai" id="estAi"></div>
     </aside>
   </div>
 </div>
 </main>
 <footer class="foot">
-  <p>Demo platform for Novus Freight Inc. by Likha Studio. Company facts are from nfiph.com; shipments, rates and dashboard numbers are sample data.</p>
-  <nav aria-label="Footer"><a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="visibility.html">AI visibility</a></nav>
+  <p>Demo platform for Novus Freight Inc. by Likha Studio. Company facts are from nfiph.com; shipments and dashboard numbers are sample data.</p>
+  <nav aria-label="Footer"><a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="careers.html">Careers</a><a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a></nav>
 </footer>
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/ScrollTrigger.min.js"></script>
 <script src="assets/js/SplitText.min.js"></script>
 <script src="assets/js/lenis.min.js"></script>
-<script src="data/novus-kb.js?v=4"></script>
-<script src="js/db.js?v=4"></script>
-<script src="js/templates.js?v=4"></script>
-<script src="js/engine.js?v=4"></script>
-<script src="js/site.js?v=4"></script>
-<script src="js/quote.js?v=4"></script>
-<script src="js/motion.js?v=4"></script>
+<script src="data/novus-kb.js?v=5"></script>
+<script src="js/db.js?v=5"></script>
+<script src="js/templates.js?v=5"></script>
+<script src="js/engine.js?v=5"></script>
+<script src="js/site.js?v=5"></script>
+<script src="js/quote.js?v=5"></script>
+<script src="js/motion.js?v=5"></script>
 </body>
 </html>

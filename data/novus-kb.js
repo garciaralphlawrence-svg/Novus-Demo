@@ -70,7 +70,7 @@ window.NOVUS = {
   /* ---------------- SERVICES (exactly the list on nfiph.com) ----------------
      lines = the exact sub-items Novus lists. "say" is how Novus AI confirms it.
      aliases = words people type (English, Tagalog, Taglish, typos).
-     estimate = which DEMO ballpark to use (not Novus's rates).              */
+     estimate = shipment kind (air/lcl/fcl/customs/trucking), used for documents and transit.              */
   services: [
     {
       id: 'nvocc', name: 'Non-Vessel Operating Common Carrier (NVOCC)', short: 'NVOCC', group: 'Sea',
@@ -144,7 +144,7 @@ window.NOVUS = {
     { id: 'remittance', name: 'Money remittance', aliases: ['remittance', 'padala pera', 'send money', 'money transfer'] }
   ],
 
-  /* Places people ask about. Region is used ONLY for the demo ballpark.
+  /* Places people ask about. Region is used ONLY for demo transit times.
      Novus does not publish a port list or transit times.                 */
   destinations: [
     { id: 'japan', name: 'Japan', region: 'eastasia', aliases: ['japan', 'japon', 'hapon', 'tokyo', 'osaka', 'nagoya', 'yokohama', 'narita'] },
@@ -168,19 +168,6 @@ window.NOVUS = {
     { id: 'manila', name: 'Manila', region: 'home', aliases: ['manila', 'maynila', 'metro manila', 'ncr', 'binondo', 'escolta', 'quezon city', 'makati', 'pasig', 'taguig', 'caloocan', 'valenzuela', 'paranaque', 'pasay', 'micp', 'south harbor', 'north harbor', 'port area'] },
     { id: 'luzon', name: 'Laguna / Cavite / Batangas', region: 'domesticland', aliases: ['laguna', 'cavite', 'batangas', 'calabarzon', 'santa rosa', 'binan', 'calamba', 'lipa', 'bulacan', 'pampanga', 'clark', 'subic'] }
   ],
-
-  /* ---------------- DEMO BALLPARK RATES (PHP) ----------------
-     NOT Novus's rates. Typical market ranges used only to show how an
-     instant estimate would work. Replace with Novus's rate guide.        */
-  rates: {
-    currency: 'PHP',
-    lcl:  { eastasia: [2800, 4200], seasia: [2500, 3800], far: [5500, 8500], domestic: [1800, 2800], min: 1 },
-    fcl:  { eastasia: [38000, 65000], seasia: [35000, 60000], far: [140000, 220000], domestic: [28000, 45000], fortyFactor: 1.6 },
-    air:  { eastasia: [180, 260], seasia: [160, 240], far: [320, 480], domestic: [60, 95], minKg: 45 },
-    customs: [8000, 15000],
-    trucking: { '4w': [3500, 5500], '6w': [6000, 9500], '10w': [9000, 14000], trailer: [12000, 18000] },
-    note: 'Demo estimate, not Novus’s published rates. Novus confirms the real rate for your shipment.'
-  },
 
   /* General BOC document guide (not from nfiph.com; Novus confirms per shipment). */
   documents: {

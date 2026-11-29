@@ -1,7 +1,7 @@
-/* Quote page: request to Novus by email (no backend) + a DEMO ballpark (not Novus's rates) */
+/* Quote page: request to Novus by email (no backend). No prices are shown: Novus replies with the actual rate. */
 (function () {
   'use strict';
-  var N = window.NOVUS, AI = window.NovusAI, U = window.NovusUtil, esc = window.NovusT.esc, R = N.rates;
+  var N = window.NOVUS, AI = window.NovusAI, U = window.NovusUtil, esc = window.NovusT.esc;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var f = $('#qform');
 
@@ -51,37 +51,28 @@
     return null;
   }
   function num(v) { var x = parseFloat(v); return isFinite(x) && x > 0 ? x : 0; }
-  function rng(a) { return AI.peso(a[0]) + ' – ' + AI.peso(a[1]); }
-
   function calc() {
-    var o = OPTS[+f.svc.value] || OPTS[0], svc = o[0], line = o[1];
-    var oP = findPlace(f.origin.value), dP = findPlace(f.dest.value);
-    var place = (oP && oP.region !== 'home') ? oP : (dP && dP.region !== 'home') ? dP : (dP || oP);
+    var o = OPTS[+f.svc.value] || OPTS[0], line = o[1];
     var cbm = num(f.cbm.value), dimsCbm = num(f.L.value) * num(f.W.value) * num(f.H.value) / 1e6 * (num(f.pcs.value) || 1);
     if (!cbm && dimsCbm) cbm = Math.round(dimsCbm * 100) / 100;
-    var kg = num(f.kg.value), chargeable = Math.max(kg, Math.round(cbm * 167));
+    var kg = num(f.kg.value), org = f.origin.value.trim(), dst = f.dest.value.trim();
+    $('#estNum').textContent = o[2];
+    $('#estSub').textContent = f.dir.value + ' · ' + f.ctype.value + (org || dst ? ' · ' + (org || '?') + ' → ' + (dst || '?') : '');
+    var rows = [];
+    if (kg) rows.push(['Weight', kg + ' kg']);
+    if (cbm) rows.push(['Volume', cbm + ' CBM' + (!num(f.cbm.value) ? ' (from dimensions)' : '')]);
+    if (line.id === 'fcl') rows.push(['Containers', (num(f.ctn.value) || 1) + ' × ' + (f.size.value === '40' ? '40ft' : '20ft')]);
+    if (f.inco.value) rows.push(['Terms', f.inco.value]);
+    var add = [f.customs.checked ? 'Customs clearance' : '', f.delivery.checked ? 'Trucking to door' : ''].filter(Boolean).join(', ');
+    rows.push(['Add-ons', add || 'None']);
+    $('#estLines').innerHTML = rows.map(function (l) { return '<li><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></li>'; }).join('');
     $('#estAi').innerHTML = '';
-    var kind = line.estimate || svc.estimate;
-    var e = AI.estimate(svc, place, { kg: kind === 'air' ? (chargeable || null) : (kg || null), cbm: cbm || null, ctn: num(f.ctn.value) || 1, size: f.size.value }, line, kind);
-    var lines = [], lo = 0, hi = 0;
-    lines.push([o[2] + (place && place.region !== 'home' ? ' · ' + place.name : ''), e.range]);
-    if (f.customs.checked && svc.id !== 'customs' && svc.id !== 'trucking' && svc.id !== 'domestic' && f.dir.value !== 'Domestic') lines.push(['Customs clearance (' + f.ctype.value.toLowerCase() + ')', R.customs]);
-    if (f.delivery.checked && svc.id !== 'trucking') lines.push(['Trucking to your door', svc.id === 'nvocc' && line.id === 'fcl' ? R.trucking.trailer : R.trucking['4w']]);
-    lines.forEach(function (l) { lo += l[1][0]; hi += l[1][1]; });
-    $('#estNum').textContent = rng([lo, hi]);
-    $('#estSub').textContent = (place ? 'Demo ballpark ' + (place.region === 'home' ? 'within Metro Manila' : (f.dir.value === 'Import' ? 'from ' : 'to ') + place.name) + ' · ' : 'Add an origin or destination. ') + e.basis;
-    $('#estLines').innerHTML = lines.map(function (l) { return '<li><span>' + esc(l[0]) + '</span><b>' + rng(l[1]) + '</b></li>'; }).join('');
-    $('#estNote').textContent = R.note + ' Novus Freight Inc. replies with the actual rate.';
-    if (line.id === 'lcl' && cbm >= 13) $('#estAi').innerHTML = '<b>Novus AI:</b> At ' + cbm + ' CBM, a full container (FCL) may cost less than LCL consolidation. Ask Novus to compare both.';
+    if (line.id === 'lcl' && cbm >= 13) $('#estAi').innerHTML = '<b>Novus AI:</b> At ' + cbm + ' CBM, a full container (FCL) may work out better than LCL consolidation. Ask Novus to compare both.';
     else if (f.ctype.value === 'Perishable cargo') $('#estAi').innerHTML = '<b>Novus AI:</b> Perishable cargo is one of the cargo types Novus clears. Mention temperature needs in the cargo field so the team can plan.';
     else if (f.ctype.value === 'PEZA cargo') $('#estAi').innerHTML = '<b>Novus AI:</b> PEZA cargo is one of the cargo types Novus clears, and PEZA is among Novus’s accreditations.';
     else if (line.id === 'triangular') $('#estAi').innerHTML = '<b>Novus AI:</b> Triangular shipments (foreign country to foreign country) are part of Novus’s international freight forwarding.';
   }
-  var mini = document.createElement('button');
-  mini.type = 'button'; mini.className = 'est-mini'; mini.setAttribute('aria-label', 'See the demo estimate');
-  document.body.appendChild(mini);
-  mini.addEventListener('click', function () { $('.est').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-  function run() { calc(); mini.innerHTML = '<small>Demo estimate</small><b>' + esc($('#estNum').textContent) + '</b><span>View ↓</span>'; }
+  function run() { calc(); }
   f.addEventListener('input', run); f.addEventListener('change', run);
   run();
 

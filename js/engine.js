@@ -2,7 +2,7 @@
    Intent + entity matching over window.NOVUS (data/novus-kb.js, facts from nfiph.com).
    English, Tagalog and Taglish, typo tolerant, remembers context.
    Never states unpublished facts (prices, transit, hours) as Novus's own:
-   those are labelled demo estimates or handed to the team.
+   prices are never shown (handed to the quote form); transit is a labelled demo estimate.
    No network calls. The live version can route open-ended questions to
    Claude (Anthropic) grounded on the same knowledge base. */
 (function (root) {
@@ -125,30 +125,12 @@
   function trackNo(raw) { var m = String(raw).match(/\bNVF[\s-]?(\d{4,6})\b/i); return m ? 'NVF-' + m[1] : null; }
   function isTL(P) { var c = 0; P.toks.forEach(function (t) { if (TL.indexOf(t) > -1) c++; }); return c >= 1; }
 
-  /* ---------- demo money ---------- */
-  function peso(n) { return '₱' + (Math.round(n / 10) * 10).toLocaleString('en-PH'); }
-  function rng(a) { return peso(a[0]) + ' to ' + peso(a[1]); }
+  /* ---------- shipment kind ---------- */
   function kindOf(svc, line, P) {
     var k = (line && line.estimate) || (svc && svc.estimate) || null;
     if (P && svc && (svc.id === 'international' || svc.id === 'domestic') && /\b(air|eroplano|plane|flight)\b/.test(P.n)) k = 'air';
     return k;
   }
-  function estimate(svc, dest, q, line, kindOverride) {
-    var R = N.rates, reg = dest ? dest.region : null, kind = kindOverride || kindOf(svc, line);
-    if (!kind) return null;
-    if (reg === 'domesticland' && (kind === 'lcl' || kind === 'fcl' || kind === 'air')) kind = 'trucking';
-    var key = svc && svc.id === 'domestic' ? 'domestic' : reg === 'domestic' ? 'domestic' : (reg === 'eastasia' || reg === 'seasia' || reg === 'far') ? reg : 'eastasia';
-    var r, lo, hi, basis, pre = { svc: svc ? svc.id : '' };
-    if (line) pre.line = line.id;
-    if (dest) pre.dest = dest.name;
-    if (kind === 'air') { var kg = Math.max(q.kg || 100, R.air.minKg); r = R.air[key]; lo = r[0] * kg; hi = r[1] * kg; basis = kg + ' kg chargeable × ' + peso(r[0]) + ' to ' + peso(r[1]) + ' per kg'; pre.kg = kg; pre.mode = 'air'; }
-    else if (kind === 'lcl') { var cbm = Math.max(q.cbm || 1, R.lcl.min); r = R.lcl[key]; lo = r[0] * cbm; hi = r[1] * cbm; basis = cbm + ' CBM × ' + peso(r[0]) + ' to ' + peso(r[1]) + ' per CBM'; pre.cbm = cbm; pre.mode = 'lcl'; }
-    else if (kind === 'fcl') { var n = q.ctn || 1, f = q.size === '40' ? R.fcl.fortyFactor : 1; r = R.fcl[key]; lo = r[0] * f * n; hi = r[1] * f * n; basis = n + ' × ' + (q.size === '40' ? '40ft' : '20ft') + ' container'; pre.ctn = n; pre.size = q.size || '20'; pre.mode = 'fcl'; }
-    else if (kind === 'customs') { r = R.customs; lo = r[0]; hi = r[1]; basis = 'Brokerage per entry, duties and taxes not included'; pre.mode = 'customs'; }
-    else if (kind === 'trucking') { r = R.trucking['4w']; lo = r[0]; hi = r[1]; basis = 'Small closed van, one trip within Metro Manila'; pre.mode = 'trucking'; }
-    return { range: [lo, hi], basis: basis, kind: kind, prefill: pre };
-  }
-
   /* ---------- reply ---------- */
   var ctx = { lastService: null, lastLine: null, lastDest: null, lastIntent: null, lastQty: {}, lang: 'en', turns: 0 };
   function L(en, tl) { return ctx.lang === 'tl' && tl ? tl : en; }
@@ -268,32 +250,17 @@
         break;
       }
       case 'price': {
-        if (!svc) {
-          if (dest) ctx.lastDest = dest;
-          out.text = L('I can give a demo ballpark. Which service is it' + (dest ? ' for ' + dest.name : '') + '?', 'Sige po, bibigyan ko kayo ng demo ballpark. Anong service po' + (dest ? ' para sa ' + dest.name : '') + '?');
-          out.chips = ['LCL consolidation', 'FCL 20ft', 'Air freight', 'Customs clearance', 'Wing van trucking'];
-          out.source = 'Rates › not published by Novus · demo estimate';
-          break;
-        }
-        ctx.lastService = svc; ctx.lastLine = line; if (dest) ctx.lastDest = dest; ctx.lastQty = qty;
-        var kind = kindOf(svc, line, P);
-        var est = estimate(svc, dest, qty, line, kind);
-        var label = line ? line.label.replace(/\s*\(.*\)/, '') : svc.short;
-        if (!est) {
-          out.text = L('Novus doesn’t publish rates, and ' + label + ' is priced per shipment, so I won’t guess. Send the details and the team will quote you.', 'Hindi po nagpa-publish ng rates ang Novus, at per shipment ang presyo ng ' + label + ', kaya hindi po ako manghuhula. I-send lang ang details at magqu-quote ang team.');
-          out.cards.push({ type: 'quote', prefill: { svc: svc.id, dest: dest ? dest.name : '' } });
-          out.source = 'Rates › not published by Novus';
-          break;
-        }
-        var fromDir = comesFrom(P, dest);
-        var where = dest && dest.region !== 'home' ? (fromDir ? ' from ' : ' to ') + dest.name : '';
-        if (fromDir) est.prefill.dir = 'Import';
-        out.text = L('Novus doesn’t publish rates, so here is a demo ballpark for ' + label + where + ': about ' + rng(est.range) + ' (' + est.basis + '). Novus confirms the real rate for your shipment.',
-          'Hindi po nagpa-publish ng rates ang Novus, kaya ito po ang demo ballpark para sa ' + label + where.replace(' to ', ' papuntang ').replace(' from ', ' mula ') + ': mga ' + rng(est.range).replace(' to ', ' hanggang ') + ' (' + est.basis + '). Kinukumpirma ng Novus ang totoong rate.');
-        out.cards.push({ type: 'estimate', svc: svc, line: line, dest: dest, est: est });
-        var follow = est.kind === 'air' && !qty.kg ? L('What if it’s 300 kg?', 'Paano kung 300 kg?') : est.kind === 'lcl' && !qty.cbm ? L('What if it’s 5 CBM?', 'Paano kung 5 CBM?') : L('What documents do I need?', 'Anong documents ang kailangan?');
-        out.chips = [follow, 'Get a quote', 'Talk to a person'];
-        out.source = 'Rates › not published by Novus · demo estimate (' + svc.short + ')';
+        /* Novus wants no prices shown on the site: hand every price question to the quote form */
+        if (svc) { ctx.lastService = svc; ctx.lastLine = line; } if (dest) ctx.lastDest = dest; ctx.lastQty = qty;
+        var pl = { svc: svc ? svc.id : '', line: line ? line.id : '', dest: dest ? dest.name : '' };
+        if (dest && comesFrom(P, dest)) pl.dir = 'Import';
+        if (qty.kg) pl.kg = qty.kg; if (qty.cbm) pl.cbm = qty.cbm; if (qty.ctn) pl.ctn = qty.ctn; if (qty.size) pl.size = qty.size;
+        var lbl = line ? line.label.replace(/\s*\(.*\)/, '') : svc ? svc.short : '';
+        out.text = L('Novus prices every shipment on its own details, so I can’t give a rate here. Send a quote request' + (lbl ? ' for ' + lbl : '') + ' and the Novus team replies with the actual rate.',
+          'Per shipment po ang presyo ng Novus, kaya hindi po ako makakapagbigay ng rate dito. Mag-send lang po ng quote request' + (lbl ? ' para sa ' + lbl : '') + ' at sasagot ang Novus team ng actual na rate.');
+        out.cards.push({ type: 'quote', prefill: pl });
+        out.chips = [L('What documents do I need?', 'Anong documents ang kailangan?'), 'Talk to a person'];
+        out.source = 'Rates › not published by Novus · sent to the quote form';
         break;
       }
       case 'docs': {
@@ -415,5 +382,5 @@
     return out;
   }
 
-  root.NovusAI = { reply: reply, ctx: ctx, estimate: estimate, peso: peso, norm: norm, DEMO_TRANSIT: DEMO_TRANSIT, reset: function () { ctx.lastService = ctx.lastLine = ctx.lastDest = ctx.lastIntent = null; ctx.lastQty = {}; ctx.turns = 0; } };
+  root.NovusAI = { reply: reply, ctx: ctx, norm: norm, DEMO_TRANSIT: DEMO_TRANSIT, reset: function () { ctx.lastService = ctx.lastLine = ctx.lastDest = ctx.lastIntent = null; ctx.lastQty = {}; ctx.turns = 0; } };
 })(typeof window !== 'undefined' ? window : globalThis);

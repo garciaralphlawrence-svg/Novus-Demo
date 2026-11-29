@@ -21,7 +21,7 @@
     var rb = document.createElement('div');
     rb.className = 'ribbon'; rb.setAttribute('role', 'note');
     rb.innerHTML = N.meta.sample
-      ? '<b>Demo</b><span>· shipments, rates &amp; dashboard numbers are sample data</span><span class="long">· company facts from nfiph.com · built by Likha Studio</span>'
+      ? '<b>Demo</b><span>· shipments &amp; dashboard numbers are sample data</span><span class="long">· company facts from nfiph.com · built by Likha Studio</span>'
       : '<b>Demo</b><span class="long">· built by Likha Studio</span>';
     document.body.insertBefore(rb, document.body.firstChild);
   }
@@ -118,15 +118,6 @@
           '<dl class="kv"><dt>Service</dt><dd>' + (dom ? 'Domestic / Local Freight Forwarding' : 'International Freight Forwarding') + '</dd>' +
           (c.time ? '<dt>Typical transit</dt><dd>' + esc(c.time) + ' by ' + c.mode + ' (demo, not Novus data)</dd>' : '') +
           '</dl></div></div>';
-        break;
-      }
-      case 'estimate': {
-        var e = c.est;
-        h = '<div class="acard"><div class="acard-h"><h4>Demo ballpark</h4><span class="pill warn">Not Novus’s rates</span></div>' +
-          '<div class="acard-b"><div class="est-big">' + AI.peso(e.range[0]) + ' – ' + AI.peso(e.range[1]) + '</div>' +
-          '<p style="margin-top:4px">' + esc(c.line ? c.line.label : c.svc.short) + (c.dest && c.dest.region !== 'home' ? ' · ' + esc(c.dest.name) : '') + ' · ' + esc(e.basis) + '</p>' +
-          '<p style="margin-top:8px;font-size:12.5px">' + esc(N.rates.note) + '</p></div>' +
-          '<div class="acard-f"><a class="btn sm" href="' + quoteUrl(e.prefill) + '">Start a quote with this</a></div></div>';
         break;
       }
       case 'docs': {
