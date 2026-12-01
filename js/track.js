@@ -17,9 +17,15 @@
     released: 'BOC has released your cargo and the truck is on the way. Please have someone ready to receive and sign.',
     delivered: 'Delivered and signed for. The proof of delivery is in your Novus records.'
   };
+  /* Privacy: anyone with a tracking number can open this page, so the customer's name is partly hidden. */
+  function maskName(n) {
+    return String(n || '').split(/\s+/).filter(Boolean).map(function (w) { return w.length <= 2 ? w : w.slice(0, 2) + '•••'; }).join(' ') || '·';
+  }
   function tipFor(sh) { return sh.hold ? TIP.hold : sh.stage === 'customs' && TIP[sh.lane] ? TIP[sh.lane] : TIP[sh.stage]; }
 
   function chips() {
+    // Privacy: the live site must never list real customers' tracking numbers.
+    if (!DB.demo) { $('#samples').innerHTML = ''; return; }
     $('#samples').innerHTML = '<span>Sample numbers:</span>' + DB.list().slice(0, 4).map(function (s) { return '<button class="chip" type="button" data-no="' + esc(s.no) + '">' + esc(s.no) + '</button>'; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { input.value = b.dataset.no; show(b.dataset.no); }); });
   }
@@ -47,7 +53,7 @@
       '<svg viewBox="0 0 200 60" aria-hidden="true"><path class="base" d="M6 50 Q100 -10 194 50"/><path class="prog-l" id="progL" d="M6 50 Q100 -10 194 50"/><circle cx="6" cy="50" r="5" style="fill:var(--ink)"/><circle cx="194" cy="50" r="5" style="fill:' + (pct >= 1 ? 'var(--accent)' : 'var(--line)') + '"/><circle id="progDot" r="6" style="fill:var(--accent)"/></svg>' +
       '<div class="r2"><small>To</small><b>' + esc(sh.destination) + '</b></div></div>' +
       '<div class="pipe">' + U.STAGES.map(function (s, i) { var x = st[i] === 'skip' ? 'done' : st[i]; return '<div class="' + x + '"><i></i><span>' + s + '</span></div>'; }).join('') + '</div>' +
-      '<dl class="kv" style="margin-top:22px"><dt>Latest</dt><dd>' + esc(now[2]) + (now[1] ? ' · ' + esc(now[1]) : '') + '</dd><dt>Next</dt><dd>' + (nxt ? esc(nxt[2]) : 'Completed') + '</dd><dt>ETA</dt><dd>' + esc(sh.eta) + '</dd><dt>Vessel / flight</dt><dd>' + esc(sh.vessel) + '</dd><dt>Container / AWB</dt><dd class="mono">' + esc(sh.container || '·') + '</dd>' + (sh.hbl ? '<dt>HBL / HAWB</dt><dd class="mono">' + esc(sh.hbl) + '</dd>' : '') + (sh.lane && sh.stage !== 'booked' ? '<dt>BOC lane</dt><dd>' + esc(sh.lane.charAt(0).toUpperCase() + sh.lane.slice(1)) + ' lane</dd>' : '') + '<dt>Consignee</dt><dd>' + esc(sh.consignee) + '</dd></dl>' +
+      '<dl class="kv" style="margin-top:22px"><dt>Latest</dt><dd>' + esc(now[2]) + (now[1] ? ' · ' + esc(now[1]) : '') + '</dd><dt>Next</dt><dd>' + (nxt ? esc(nxt[2]) : 'Completed') + '</dd><dt>ETA</dt><dd>' + esc(sh.eta) + '</dd><dt>Vessel / flight</dt><dd>' + esc(sh.vessel) + '</dd><dt>Container / AWB</dt><dd class="mono">' + esc(sh.container || '·') + '</dd>' + (sh.hbl ? '<dt>HBL / HAWB</dt><dd class="mono">' + esc(sh.hbl) + '</dd>' : '') + (sh.lane && sh.stage !== 'booked' ? '<dt>BOC lane</dt><dd>' + esc(sh.lane.charAt(0).toUpperCase() + sh.lane.slice(1)) + ' lane</dd>' : '') + '<dt>Consignee</dt><dd title="Partly hidden for privacy">' + esc(maskName(sh.consignee)) + '</dd></dl>' +
       '<p class="tr-src">Source: Novus shipment database (sample)' + (sh.updatedLabel ? ' · last update ' + esc(sh.updatedLabel) : '') + '</p>' +
       '</div>' +
       '<div style="display:grid;gap:20px;align-content:start">' +

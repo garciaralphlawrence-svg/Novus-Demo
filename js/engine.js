@@ -200,7 +200,7 @@
       case 'track': {
         if (!no) {
           out.text = L('Sure. What’s your Novus tracking number? It starts with NVF-. You can also use your HBL or container number.', 'Sige po. Ano po ang tracking number ninyo? Nagsisimula ito sa NVF-.');
-          out.chips = (DB() ? DB().list().slice(0, 3) : []).map(function (s) { return 'Track ' + s.no; });
+          out.chips = (DB() && DB().demo ? DB().list().slice(0, 3) : []).map(function (s) { return 'Track ' + s.no; });
           out.source = SRC_DB;
           break;
         }
