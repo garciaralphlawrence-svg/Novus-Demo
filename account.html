@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>My account · Novus Freight Inc.</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#0a0f44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/novus.css?v=5">
+<link rel="stylesheet" href="css/studio.css?v=5">
+<link rel="stylesheet" href="css/auth.css?v=2">
+</head>
+<body data-page="account">
+<div class="app plain">
+<aside class="side">
+  <a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a>
+  <nav aria-label="Team">
+    <small>Management</small>
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"/></svg>Operations</a>
+    <a href="boardroom.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>Boardroom screen</a>
+    <a href="updates.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Shipment updates</a>
+    <a href="applicants.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.8 2.5 3 5.2"/></svg>Applicants</a>
+    <a href="visibility.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>AI visibility</a>
+    <small>Customer side</small>
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Website</a>
+    <a href="ask.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Novus AI</a>
+    <a href="track.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Tracking</a>
+    <a href="quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Quote form</a>
+    <a href="careers.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Careers page</a>
+  </nav>
+  <div class="side-foot"></div>
+</aside>
+<div class="mtop"><a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a><nav aria-label="Team mobile"><a href="dashboard.html">Operations</a><a href="boardroom.html" target="_blank" rel="noopener">Boardroom</a><a href="updates.html">Updates</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a><a href="index.html">Website</a></nav></div>
+<main class="main" id="main">
+  <header class="top">
+    <div><h1>My account</h1><p id="who">Loading…</p></div>
+  </header>
+  <div id="setupBanner"></div>
+  <div class="acct-grid">
+    <section class="card" id="pwCard" aria-labelledby="pwH">
+      <div class="c-head"><div><h2 id="pwH">Change password</h2><p>At least 12 characters. A short sentence you can remember works well. Changing it signs you out on your other devices.</p></div></div>
+      <form id="pwForm" novalidate>
+        <div class="fld"><label for="cur">Current password</label><div class="pw-wrap"><input id="cur" type="password" autocomplete="current-password" maxlength="200" required><button type="button" data-show="cur" aria-label="Show password">Show</button></div></div>
+        <div class="fld"><label for="npw">New password</label><div class="pw-wrap"><input id="npw" type="password" autocomplete="new-password" maxlength="128" required><button type="button" data-show="npw" aria-label="Show password">Show</button></div></div>
+        <div class="fld"><label for="npw2">Type the new password again</label><input id="npw2" type="password" autocomplete="new-password" maxlength="128" required></div>
+        <button class="btn" type="submit" id="pwBtn">Save new password</button>
+        <p class="form-msg" id="pwMsg" role="status" style="margin-top:10px"></p>
+      </form>
+    </section>
+    <section class="card" id="tfCard" aria-labelledby="tfH">
+      <div class="c-head"><div><h2 id="tfH">2-step sign-in</h2><p>After your password, you also type a 6-digit code from an app on your phone. Even if someone learns your password, they can’t get in without your phone.</p></div><span id="tfPill"></span></div>
+      <div id="tfBody"></div>
+      <p class="form-msg" id="tfMsg" role="status" style="margin-top:10px"></p>
+    </section>
+    <section class="card" aria-labelledby="dH">
+      <div class="c-head"><div><h2 id="dH">Your details</h2><p>Only a Novus admin can change your name, email or roles.</p></div></div>
+      <dl class="kv-list" id="details"></dl>
+    </section>
+    <section class="card" aria-labelledby="soH">
+      <div class="c-head"><div><h2 id="soH">Sign out</h2><p>On a shared computer, always sign out when you finish. You are also signed out automatically after <span id="idleMin">30</span> minutes with no activity.</p></div></div>
+      <button class="btn dark" type="button" id="outBtn">Sign out of this device</button>
+    </section>
+  </div>
+</main>
+</div>
+<dialog class="confirm" id="confirmDlg"><h3 id="cfH"></h3><p id="cfP"></p><div class="row"><button class="btn sm ghost" type="button" value="no" id="cfNo">Cancel</button><button class="btn sm" type="button" id="cfYes">Yes</button></div></dialog>
+<script src="js/config.js?v=1"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="assets/js/qrcode.js"></script>
+<script src="js/account.js?v=2"></script>
+</body>
+</html>

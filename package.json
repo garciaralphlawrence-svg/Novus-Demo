@@ -1,0 +1,16 @@
+{
+  "name": "novus-platform",
+  "private": true,
+  "description": "Novus Freight platform: static site + Cloudflare Worker (staff login with roles, shipment database).",
+  "scripts": {
+    "dev": "wrangler dev --port 8790",
+    "db:local": "wrangler d1 execute novus --local --file server/schema.sql",
+    "db:remote": "wrangler d1 execute novus --remote --file server/schema.sql",
+    "test": "node server/test/run.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "qrcode-generator": "^1.4.4",
+    "wrangler": "^4.170.0"
+  }
+}

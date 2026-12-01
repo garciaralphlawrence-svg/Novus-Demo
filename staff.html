@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Staff accounts · Novus Freight Inc.</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#0a0f44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/novus.css?v=5">
+<link rel="stylesheet" href="css/studio.css?v=5">
+<link rel="stylesheet" href="css/auth.css?v=2">
+</head>
+<body data-page="staff">
+<div class="app plain">
+<aside class="side">
+  <a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a>
+  <nav aria-label="Team">
+    <small>Management</small>
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"/></svg>Operations</a>
+    <a href="boardroom.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>Boardroom screen</a>
+    <a href="updates.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Shipment updates</a>
+    <a href="applicants.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.8 2.5 3 5.2"/></svg>Applicants</a>
+    <a href="visibility.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>AI visibility</a>
+    <small>Customer side</small>
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Website</a>
+    <a href="ask.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Novus AI</a>
+    <a href="track.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Tracking</a>
+    <a href="quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Quote form</a>
+    <a href="careers.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Careers page</a>
+  </nav>
+  <div class="side-foot"></div>
+</aside>
+<div class="mtop"><a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a><nav aria-label="Team mobile"><a href="dashboard.html">Operations</a><a href="boardroom.html" target="_blank" rel="noopener">Boardroom</a><a href="updates.html">Updates</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a><a href="index.html">Website</a></nav></div>
+<main class="main" id="main">
+  <header class="top">
+    <div><h1>Staff accounts</h1><p>Who can sign in, and what each person can open. Every change is saved in the activity log.</p></div>
+  </header>
+  <section class="card" aria-labelledby="addH">
+    <div class="c-head"><div><h2 id="addH">Add a staff member</h2><p>The system makes a one-time password. Give it to the person privately (in person or by phone, not in a group chat). They must change it when they first sign in.</p></div></div>
+    <form id="addForm" novalidate>
+      <div class="acct-grid">
+        <div class="fld"><label for="aName">Full name</label><input id="aName" maxlength="80" required autocomplete="off"></div>
+        <div class="fld"><label for="aEmail">Work email</label><input id="aEmail" type="email" maxlength="200" required autocomplete="off"></div>
+      </div>
+      <div class="fld"><label>Roles</label><div class="role-checks" id="aRoles"></div>
+        <p class="role-help"><b>Operations:</b> dashboard and shipment updates. <b>HR:</b> job applicants only. <b>Management:</b> all business pages and the Boardroom screen. <b>Admin:</b> this page (accounts, API keys, activity log). Management and Admin must use 2-step sign-in.</p></div>
+      <button class="btn" type="submit" id="addBtn">Create account</button>
+      <p class="form-msg" id="addMsg" role="status" style="margin-top:10px"></p>
+      <div id="addOnce"></div>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="uH">
+    <div class="c-head"><div><h2 id="uH">Staff</h2><p id="uSub">Loading…</p></div></div>
+    <div class="tbl-wrap"><table class="tbl" id="uTbl"></table></div>
+    <p class="form-msg" id="uMsg" role="status" style="margin-top:10px"></p>
+    <div id="uOnce"></div>
+  </section>
+  <section class="card" aria-labelledby="kH">
+    <div class="c-head"><div><h2 id="kH">Upload API keys</h2><p>For Novus’s own system to send shipment updates automatically. Each key is shown once. Switch off a key right away if it may have leaked.</p></div></div>
+    <form id="keyForm" novalidate style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div class="fld" style="margin:0;flex:1;min-width:200px"><label for="kLabel">Key name</label><input id="kLabel" maxlength="60" placeholder="e.g. Novus ERP" autocomplete="off"></div>
+      <button class="btn" type="submit" id="kBtn">Make a key</button>
+    </form>
+    <div id="kOnce"></div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl" id="kTbl"></table></div>
+  </section>
+  <section class="card" aria-labelledby="lH">
+    <div class="c-head"><div><h2 id="lH">Activity log</h2><p>Sign-ins, failed tries, lockouts, account changes and shipment uploads. Latest 300.</p></div>
+      <input class="log-filter" id="lFilter" type="search" placeholder="Filter by name, email or action" aria-label="Filter the activity log" style="font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line)"></div>
+    <div class="tbl-wrap"><table class="tbl" id="lTbl"></table></div>
+  </section>
+</main>
+</div>
+<dialog class="confirm" id="confirmDlg"><h3 id="cfH"></h3><p id="cfP"></p><div class="row"><button class="btn sm ghost" type="button" id="cfNo">Cancel</button><button class="btn sm" type="button" id="cfYes">Yes</button></div></dialog>
+<script src="js/config.js?v=1"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="js/staff-admin.js?v=1"></script>
+</body>
+</html>

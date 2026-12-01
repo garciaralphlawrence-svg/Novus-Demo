@@ -49,7 +49,7 @@
   document.addEventListener('keydown', function (e) {
     if (document.body.classList.contains('locked') || e.target.tagName === 'INPUT') return;
     if (e.key === 'f' || e.key === 'F') fullscreen();
-    if (e.key === 'l' || e.key === 'L') lock();
+    if ((e.key === 'l' || e.key === 'L') && !DB.live) lock();
   });
   function fullscreen() {
     if (document.fullscreenElement) document.exitFullscreen().catch(function () { });
@@ -66,7 +66,8 @@
   var idleT; function awake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, 4000); }
   ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, awake, { passive: true }); });
 
-  if (read(OK_KEY) === '1') unlock(); else $('#pass').focus();
+  if (DB.live) { $('#lockBtn').style.display = 'none'; unlock(); }   // live: the server let only Management in
+  else if (read(OK_KEY) === '1') unlock(); else $('#pass').focus();
 
   /* ---------------- clock ---------------- */
   function tick() {

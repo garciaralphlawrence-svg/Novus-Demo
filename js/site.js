@@ -224,7 +224,7 @@
     bot.innerHTML = '<span class="av">' + ICON.spark + '</span><div class="body"><div class="thinking" aria-label="Novus AI is thinking"><i></i><i></i><i></i></div></div>';
     this.log.appendChild(bot); this.scroll();
     var body = $('.body', bot);
-    setTimeout(function () { dbReady().then(answer, answer); }, reduce ? 0 : 420 + Math.random() * 280);
+    setTimeout(function () { dbReady().then(function () { return window.ShipmentDB && window.ShipmentDB.lookup ? window.ShipmentDB.lookup(q) : null; }).then(answer, answer); }, reduce ? 0 : 420 + Math.random() * 280);
     function answer() {
       var r = AI.reply(q); logQ(q, r);
       body.innerHTML = '<div class="txt"></div>';

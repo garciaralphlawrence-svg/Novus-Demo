@@ -26,13 +26,23 @@
 
   /* ------------------------------------------------------------------
      PRODUCTION SWITCH
-     ''  = demo: data/shipments.json + this browser's localStorage.
-     URL = live: the same calls go to the real shipment database API,
-           e.g. 'https://api.novus-demo.example' (a Cloudflare Worker
-           in front of a D1 database). When you set it, also add that
-           origin to connect-src in every page's Content-Security-Policy.
+     js/config.js sets window.NOVUS_LIVE. On GitHub Pages it is false (demo:
+     data/shipments.json + this browser's localStorage). On the live site the
+     Cloudflare Worker serves config.js with NOVUS_LIVE = true, and every call
+     goes to the Worker's API on the SAME address (so the sign-in cookie works
+     and no extra CSP entry is needed).
+       - Staff pages load all shipments (the server checks the person's role).
+       - Public pages never get the full list: tracking asks the server for ONE
+         shipment at a time (/api/track), with the customer name partly hidden.
      ------------------------------------------------------------------ */
+  var LIVE = !!root.NOVUS_LIVE;
   var API_BASE = '';
+  var IS_SERVER = typeof window === 'undefined';
+  var TZ_SHIFT = IS_SERVER ? 8 * 3600e3 : 0;   // the server runs on UTC; shipment times are Philippine time
+  var STAFF_DATA_PAGES = ['dashboard', 'updates', 'boardroom'];
+  function onStaffPage() {
+    try { var f = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); return STAFF_DATA_PAGES.indexOf(f) > -1; } catch (e) { return false; }
+  }
 
   var SEED_URL = 'data/shipments.json?v=4';
   var KEY = 'novus.shipdb.v1';
@@ -68,8 +78,8 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function isoDay(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function nowStamp() { var d = new Date(); return isoDay(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  function today() { return isoDay(new Date()); }
+  function nowStamp() { var d = new Date(Date.now() + TZ_SHIFT); return isoDay(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function today() { return isoDay(new Date(Date.now() + TZ_SHIFT)); }
   function normNo(v) {
     var t = s(v).toUpperCase().replace(/\s+/g, ' ');
     var m = t.match(/^NVF[\s-]?(\d{4,6})$/);
@@ -292,7 +302,7 @@
   function addEvent(no, ev) {
     ev = ev || {};
     var row = { tracking_no: no, status: ev.status, event_date: ev.date || nowStamp(), event_title: ev.title || '', event_note: ev.note || '', boc_lane: ev.boc_lane || ev.lane || '' };
-    return api('POST', '/api/shipments', { shipments: [row] }, function () { return run([row], false); });
+    return api('POST', '/api/shipments', { rows: [row] }, function () { return run([row], false); });
   }
 
   /* upload-API body -> rows. Accepts {shipments:[{...fields, event:{date,status,title,note}} | events:[...]]} */
@@ -313,22 +323,64 @@
   }
 
   /* ---------------- production calls (used only when API_BASE is set) ---------------- */
+  function signInAgain() {
+    try { location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() || '') + '&expired=1'; } catch (e) { }
+  }
+  function readReply(r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (r.status === 401 && j.signin) signInAgain();
+      if (!r.ok) throw new Error(j.error || 'The server did not accept this (' + r.status + ').');
+      return j;
+    });
+  }
   function api(method, path, body, demoFn) {
-    if (!API_BASE) { try { return Promise.resolve(demoFn()); } catch (e) { return Promise.reject(e); } }
-    // Live version: staff are signed in, so the browser sends their session cookie.
+    if (!LIVE) { try { return Promise.resolve(demoFn()); } catch (e) { return Promise.reject(e); } }
+    // Live version: staff are signed in, so the browser sends their session cookie (same address).
     // Novus's own system uses a bearer API key instead (see updates.html, "For your system").
-    return fetch(API_BASE + path, { method: method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json(); })
+    return fetch(API_BASE + path, { method: method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      .then(readReply)
       .then(function (j) { return refresh().then(function () { return j; }); });
   }
   function refresh() {
-    return fetch(API_BASE + '/api/shipments', { credentials: 'include' }).then(function (r) { return r.json(); }).then(function (j) { seed = j.shipments || []; local = { changed: {} }; rebuild(); emit(); });
+    if (!onStaffPage()) return Promise.resolve();
+    return fetch(API_BASE + '/api/shipments', { credentials: 'same-origin' }).then(readReply).then(function (j) { seed = j.shipments || []; local = { changed: {} }; rebuild(); emit(); });
+  }
+
+  function findText(text) {
+    if (!cache) return null;
+    var t = s(text), m = t.toUpperCase().match(/\bNVF[\s-]?(\d{4,6})\b/), k = key(t);
+    if (m) { var hit = raw('NVF-' + m[1]); if (hit) return view(hit); }
+    if (k.length < 5) return null;
+    for (var i = 0; i < cache.length; i++) {
+      var r = cache[i], ks = [key(r.tracking_no), key(r.hbl_no), key(r.container_no)].filter(function (x) { return x.length >= 5; });
+      if (ks.some(function (x) { return x === k || k.indexOf(x) > -1; })) return view(r);
+    }
+    return null;
+  }
+
+  /* public look-up of ONE shipment (live), so public pages never hold the full list */
+  var looked = {};
+  function lookup(text) {
+    var t = s(text);
+    if (!t) return Promise.resolve(null);
+    var hit = cache ? findText(t) : null;
+    if (hit || !LIVE || onStaffPage() || !/\d{3,}/.test(t)) return Promise.resolve(hit);
+    var k = key(t);
+    if (looked[k]) return Promise.resolve(null);
+    return fetch(API_BASE + '/api/track?q=' + encodeURIComponent(t.slice(0, 80)), { credentials: 'same-origin' })
+      .then(readReply)
+      .then(function (j) {
+        looked[k] = 1;
+        if (j.shipment) { seed = seed.filter(function (r) { return r.tracking_no !== j.shipment.tracking_no; }).concat([j.shipment]); rebuild(); }
+        return findText(t);
+      })
+      .catch(function () { return null; });
   }
 
   /* ---------------- load ---------------- */
   function ready() {
     if (readyP) return readyP;
-    if (API_BASE) { readyP = refresh().catch(function () { seed = []; rebuild(); }); return readyP; }
+    if (LIVE) { seed = []; rebuild(); readyP = refresh().catch(function () { seed = []; rebuild(); }); return readyP; }
     loadLocal();
     readyP = fetch(SEED_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('seed ' + r.status); return r.json(); })
       .then(function (j) { seed = j.shipments || []; rebuild(); })
@@ -341,30 +393,32 @@
 
   root.ShipmentDB = {
     API_BASE: API_BASE,
-    demo: !API_BASE,
     STATUSES: STATUSES, STAGES: STAGES, FIELDS: FIELDS, ORDER: ORDER,
     ready: ready,
     get: function (no) { return cache ? view(raw(no)) : null; },
-    find: function (text) {
-      if (!cache) return null;
-      var t = s(text), m = t.toUpperCase().match(/\bNVF[\s-]?(\d{4,6})\b/), k = key(t);
-      if (m) { var hit = raw('NVF-' + m[1]); if (hit) return view(hit); }
-      if (k.length < 5) return null;
-      for (var i = 0; i < cache.length; i++) {
-        var r = cache[i], ks = [key(r.tracking_no), key(r.hbl_no), key(r.container_no)].filter(function (x) { return x.length >= 5; });
-        if (ks.some(function (x) { return x === k || k.indexOf(x) > -1; })) return view(r);
-      }
-      return null;
-    },
+    find: findText,
+    lookup: lookup,                 // Promise: find, asking the server for ONE shipment when needed (live public pages)
+    live: LIVE,
+    demo: !LIVE,
     list: function () { return cache ? cache.map(view) : []; },
-    upsert: function (rows) { return api('POST', '/api/shipments', { shipments: rows }, function () { return run(rows, false); }); },
+    upsert: function (rows) { return api('POST', '/api/shipments', { rows: rows }, function () { return run(rows, false); }); },
     check: function (rows) { return run(rows, true); },
     addEvent: addEvent,
-    importJSON: function (body, dry) { var rows = bodyToRows(body); return dry ? run(rows, true) : api('POST', '/api/shipments', { shipments: rows }, function () { return run(rows, false); }); },
+    importJSON: function (body, dry) { var rows = bodyToRows(body); return dry ? run(rows, true) : api('POST', '/api/shipments', { rows: rows }, function () { return run(rows, false); }); },
     reset: function () { local = { changed: {} }; try { localStorage.removeItem(KEY); } catch (e) { } rebuild(); emit(); },
     changedCount: function () { return Object.keys(local.changed).length; },
     onChange: function (fn) { listeners.push(fn); },
-    refresh: function () { return API_BASE ? refresh() : Promise.resolve(); },   // live: pull the newest data (the boardroom screen polls this)
+    refresh: function () { return LIVE ? refresh() : Promise.resolve(); },   // live: pull the newest data (the boardroom screen polls this)
+    /* used only by the Cloudflare Worker (server/worker.js), which reuses these exact rules */
+    _server: {
+      load: function (recs) { seed = recs || []; local = { changed: {} }; rebuild(); },
+      run: function (rows, dry) { return run(rows, dry); },
+      raw: function (no) { return raw(no); },
+      bodyToRows: function (b) { return bodyToRows(b); },
+      mapRow: function (r) { return mapRow(r); },
+      normNo: normNo,
+      key: key
+    },
     util: { normDate: normDate, normStatus: normStatus, normNo: normNo, label: label, stamp: stamp, today: today, daysBetween: daysBetween, nowStamp: nowStamp }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

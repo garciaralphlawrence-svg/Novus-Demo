@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Staff sign-in · Novus Freight Inc.</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#0a0f44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/novus.css?v=5">
+<link rel="stylesheet" href="css/auth.css?v=2">
+</head>
+<body class="auth-body" data-page="login">
+<main>
+  <div class="auth-card">
+    <img class="logo" src="assets/novus-lockup.png" alt="Novus Freight Inc." width="170" height="40">
+
+    <form id="pwForm" novalidate>
+      <h1>Staff sign-in</h1>
+      <p class="sub">For Novus Freight team members only.</p>
+      <div id="pwBanner"></div>
+      <div class="fld"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="200" inputmode="email"></div>
+      <div class="fld"><label for="password">Password</label><div class="pw-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200"><button type="button" data-show="password" aria-label="Show password">Show</button></div></div>
+      <button class="btn lg" type="submit" id="pwBtn">Sign in</button>
+      <p class="form-msg" id="pwMsg" role="alert" style="margin-top:12px"></p>
+    </form>
+
+    <form id="codeForm" hidden novalidate>
+      <h1>Enter your code</h1>
+      <p class="sub">Open your authenticator app (Google Authenticator, Microsoft Authenticator or similar) and type the 6-digit code for <b>Novus Freight</b>.</p>
+      <div class="fld"><label for="code">6-digit code</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="7" required></div>
+      <button class="btn lg" type="submit" id="codeBtn">Continue</button>
+      <p class="form-msg" id="codeMsg" role="alert" style="margin-top:12px"></p>
+      <p style="margin-top:14px;font-size:13px;color:var(--muted)">Lost your phone? Ask a Novus admin to reset your 2-step sign-in. <a href="login.html" id="restart">Start again</a></p>
+    </form>
+  </div>
+  <p class="auth-note">Forgot your password? Ask a Novus admin to reset it.<br><a href="index.html">Back to the Novus website</a></p>
+</main>
+<script src="js/config.js?v=1"></script>
+<script src="js/auth.js?v=2"></script>
+</body>
+</html>

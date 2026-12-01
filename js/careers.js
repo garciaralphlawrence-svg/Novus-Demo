@@ -147,8 +147,8 @@
       d.innerHTML = '<div class="cr-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
         '<h3>Application received.</h3>' +
         '<p>Thank you, ' + esc(rec.name.split(' ')[0]) + '. Your application for <b>' + esc(job.title) + '</b> is with the Novus team. If you are shortlisted, we will call or email you.</p>' +
-        '<div class="cr-demo-next" role="note"><b>Demo only</b><p>Applicants don’t see this part. See how Novus AI pre-screened this CV for the hiring team:</p>' +
-        '<a class="btn sm" href="applicants.html?id=' + encodeURIComponent(rec.id) + '">Open the team’s Applicants page</a> <button type="button" class="btn sm ghost" id="crAgain">Send another</button></div>';
+        (window.NOVUS_LIVE ? '' : '<div class="cr-demo-next" role="note"><b>Demo only</b><p>Applicants don’t see this part. See how Novus AI pre-screened this CV for the hiring team:</p>' +
+        '<a class="btn sm" href="applicants.html?id=' + encodeURIComponent(rec.id) + '">Open the team’s Applicants page</a> <button type="button" class="btn sm ghost" id="crAgain">Send another</button></div>') + (window.NOVUS_LIVE ? '<button type="button" class="btn sm ghost" id="crAgain" style="margin-top:14px">Send another</button>' : '');
       $('#crAgain').addEventListener('click', function () {
         f.reset(); cv = { text: '', file: '' }; $('#crFileName').textContent = 'Drop your CV here'; $('#crPasteBox').open = false;
         d.hidden = true; f.hidden = false; btn.disabled = false; say('');

@@ -120,7 +120,7 @@
     DB.upsert(pending.rows).then(function (r) {
       pending = null; $('#preview').hidden = true; fileIn.value = '';
       showDone('Saved from ' + name, r);
-    });
+    }).catch(function (e) { msg($('#topMsg'), 'Not saved: ' + e.message, 'bad'); });
   });
   function showDone(title, r) {
     var line = r.updated + ' shipment' + (r.updated === 1 ? '' : 's') + ' updated, ' + r.events + ' new event' + (r.events === 1 ? '' : 's') + (r.created ? ', ' + r.created + ' new shipment' + (r.created === 1 ? '' : 's') : '') + (r.errors ? '. ' + r.errors + ' row' + (r.errors === 1 ? '' : 's') + ' skipped' : '') + '.';
@@ -164,7 +164,7 @@
       msg($('#qMsg'), 'Saved. ' + no + ' is now “' + s.status + '”.', 'ok');
       $('#qNote').value = ''; $('#qLane').value = '';
       showDone('Quick update saved', r);
-    });
+    }).catch(function (e) { msg($('#qMsg'), 'Not saved: ' + e.message, 'bad'); });
   });
 
   /* ---------- shipments table ---------- */
@@ -186,9 +186,10 @@
   /* ---------- state line + reset ---------- */
   function state() {
     var n = DB.list().length, c = DB.changedCount();
-    $('#dbState').textContent = n + ' shipments in this demo database · ' + (c ? c + ' changed in this browser' : 'original sample data');
+    $('#dbState').textContent = DB.live ? n + ' shipments in the Novus shipment database' : n + ' shipments in this demo database · ' + (c ? c + ' changed in this browser' : 'original sample data');
   }
   var armed = null, rb = $('#resetDb');
+  if (DB.live) rb.style.display = 'none';   // live data can't be reset from a page
   rb.addEventListener('click', function () {
     if (!armed) {
       rb.textContent = 'Click again to reset'; rb.classList.add('armed');
@@ -211,6 +212,12 @@
   $('#apiReq').textContent = 'POST https://<live-domain>/api/shipments\nAuthorization: Bearer <NOVUS_API_KEY>\nContent-Type: application/json\n\n' + JSON.stringify(API_BODY, null, 2);
   $('#apiRes').textContent = JSON.stringify({ ok: true, shipments_updated: 1, new_shipments: 0, new_events: 1, errors: [] }, null, 2);
   $('#apiTest').addEventListener('click', function () {
+    if (DB.live) {   // live: only check the sample request, never write it into real data
+      var chk = DB.importJSON(API_BODY, true);
+      $('#apiRes').textContent = 'Checked only (nothing saved)\n\n' + JSON.stringify({ ok: chk.errors === 0, would_update: chk.updated, would_create: chk.created, errors: chk.rows.filter(function (x) { return x.errors.length; }).map(function (x) { return { tracking_no: x.no, problems: x.errors }; }) }, null, 2);
+      msg($('#apiMsg'), 'This only checks the format. Novus’s system sends real updates with an API key from an admin (Staff accounts page).', 'ok');
+      return;
+    }
     DB.importJSON(API_BODY).then(function (r) {
       $('#apiRes').textContent = '200 OK  (simulated in this browser)\n\n' + JSON.stringify({ ok: r.errors === 0, shipments_updated: r.updated, new_shipments: r.created, new_events: r.events, errors: r.rows.filter(function (x) { return x.errors.length; }).map(function (x) { return { tracking_no: x.no, problems: x.errors }; }) }, null, 2);
       msg($('#apiMsg'), r.events ? 'Test sent: NVF-24130 now shows “Arrived” on Track, Novus AI and the dashboard.' : 'Sent again: nothing changed, because the API is idempotent.', 'ok');

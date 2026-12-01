@@ -30,9 +30,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { input.value = b.dataset.no; show(b.dataset.no); }); });
   }
 
-  function show(raw) {
+  function show(raw) { return DB.lookup(raw).then(function (sh) { render(raw, sh); }); }
+  function render(raw, sh) {
     var m = String(raw).toUpperCase().match(/NVF[\s-]?(\d{4,6})/), no = m ? 'NVF-' + m[1] : String(raw).toUpperCase().trim();
-    var sh = DB.find(raw);
     if (sh) no = sh.no;
     try { history.replaceState(null, '', 'track.html?no=' + encodeURIComponent(no)); } catch (e) { }
     if (!sh) {
