@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Boardroom screen · Novus Freight Inc.</title>
+<meta name="description" content="Novus Freight live boardroom screen for management: shipments, customs and arrivals, updating on its own.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04062e">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/boardroom.css?v=6">
+</head>
+<body class="br locked">
+
+<!-- Executive lock -->
+<section class="lock" id="lock" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="180" height="42">
+    <span class="kick">Management only</span>
+    <h1 id="lockTitle">Boardroom screen</h1>
+    <p>A live view of Novus operations for the screen in the boardroom or your office. Enter the executive passcode to open it.</p>
+    <form id="lockForm" autocomplete="off">
+      <label class="sr" for="pass">Executive passcode</label>
+      <input id="pass" type="password" inputmode="numeric" maxlength="12" placeholder="Passcode" required>
+      <button class="go" type="submit">Open screen</button>
+    </form>
+    <p class="err" id="lockErr" role="alert"></p>
+    <p class="hint">Demo passcode: <b class="mono">2026</b>. In the live version, only accounts with the Executive role can open this screen, and it closes when they sign out.</p>
+    <a class="back" href="dashboard.html">← Back to the Operations dashboard</a>
+  </div>
+</section>
+
+<!-- The screen -->
+<div class="screen" id="screen" hidden>
+  <header class="bar">
+    <img class="logo" src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35">
+    <div class="bar-mid">
+      <span class="live"><i></i>Live</span>
+      <span class="upd" id="upd">Connecting to the shipment database…</span>
+    </div>
+    <div class="bar-right">
+      <div class="clock"><b id="clock">--:--</b><small id="date"></small></div>
+      <button class="ic" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ic" id="lockBtn" type="button" title="Lock screen (L)" aria-label="Lock screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    </div>
+  </header>
+
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+
+  <section class="tiles" id="tiles" aria-label="Key numbers"></section>
+
+  <section class="grid">
+    <div class="panel p-pipe">
+      <h2>Where every shipment is now</h2>
+      <div class="pipe" id="pipe"></div>
+    </div>
+    <div class="panel p-alerts">
+      <h2>Needs a person today</h2>
+      <ul class="alerts" id="alerts"></ul>
+    </div>
+    <div class="panel p-mix">
+      <h2>Active shipments by mode</h2>
+      <div class="mix" id="mix"></div>
+      <h2 class="h2b">Arriving in the next 7 days</h2>
+      <ul class="arr" id="arr"></ul>
+    </div>
+    <div class="panel p-latest">
+      <h2>Latest shipment updates</h2>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+
+  <footer class="ticker" aria-label="Latest shipment updates">
+    <span class="t-lbl">Shipment feed</span>
+    <div class="t-win"><div class="t-run" id="ticker"></div></div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+
+<script src="js/db.js?v=6"></script>
+<script src="js/boardroom.js?v=6"></script>
+</body>
+</html>

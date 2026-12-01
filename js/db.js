@@ -16,6 +16,7 @@
      ShipmentDB.importJSON(body)   -> the upload-API body {shipments:[...]} -> upsert
      ShipmentDB.reset()            -> demo only: back to the sample seed
      ShipmentDB.onChange(fn)       -> called after any change (also from other tabs)
+     ShipmentDB.refresh()          -> live only: fetch the newest data from the API
 
    DEMO backend: sample seed from data/shipments.json, plus staff changes
    kept in this browser (localStorage), layered over the seed.
@@ -363,6 +364,7 @@
     reset: function () { local = { changed: {} }; try { localStorage.removeItem(KEY); } catch (e) { } rebuild(); emit(); },
     changedCount: function () { return Object.keys(local.changed).length; },
     onChange: function (fn) { listeners.push(fn); },
+    refresh: function () { return API_BASE ? refresh() : Promise.resolve(); },   // live: pull the newest data (the boardroom screen polls this)
     util: { normDate: normDate, normStatus: normStatus, normNo: normNo, label: label, stamp: stamp, today: today, daysBetween: daysBetween, nowStamp: nowStamp }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
