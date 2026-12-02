@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Novus Freight · Platform guide</title>
+<meta name="description" content="What every part of the Novus Freight platform does, in plain words.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0F3C">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css?v=1">
+<link rel="stylesheet" href="player.css?v=1">
+</head>
+<body>
+<div class="stage" id="stage">
+<section hidden id="cover" class="dark cover" data-transition="fade">
+<svg aria-label="A shipment route line drawing from the port to the destination" style="position:absolute; left:960px; top:150px; width:900px; height:700px;" width="900" height="700" viewBox="0 0 900 700">
+<path d="M60 620 C300 600 420 200 840 90" fill="none" stroke="#9CC2FF" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 12"/>
+<path d="M60 620 C300 600 420 200 840 90" fill="none" stroke="#2F5BEA" stroke-width="5" stroke-linecap="round" stroke-dasharray="1100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="1100" to="0" dur="2.6s" begin="0s"/></path>
+<circle cx="60" cy="620" r="14" fill="#9CC2FF"/>
+<circle cx="840" cy="90" r="34" fill="#2F5BEA" fill-opacity="0.25"/>
+<circle cx="840" cy="90" r="14" fill="#F2B53A"/>
+<circle cx="840" cy="90" r="10" fill="#F3F5FF"><animateMotion path="M-780 530 C-540 510 -420 110 0 0" dur="2.6s" begin="0s"/></circle>
+</svg>
+<div class="cv-body">
+<img class="fade" style="--i:0; width:300px; height:70px; object-fit:contain;" src="img/logo.png" alt="Novus Freight Inc. logo">
+<p class="eyebrow rise" style="--i:1">Platform guide · December 2026</p>
+<h1 class="rise" style="--i:2">Your Novus<br>platform</h1>
+<p class="lead rise" style="--i:3">What every part does, in plain words: for your customers, for your team, and for the screens and trucks.</p>
+</div>
+<div class="foot"><span>Novus Freight Inc. · Escolta, Binondo, Manila</span><span>nfiph.com</span></div>
+<aside>Welcome. This deck walks through every part of the Novus platform: what customers see, what the team uses every day, and the new live office screens and truck tracking. Everything shown is from the working demo; shipment numbers in it are sample data.</aside>
+</section>
+
+<section hidden id="overview" class="light">
+<div class="ov">
+<p class="eyebrow rise" style="--i:0">The platform at a glance</p>
+<h2 class="rise" style="--i:1">Three parts, working from one set of shipment records</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="tag">For customers</p><h3>On the website</h3><p class="item">Home page</p><p class="item">Track a shipment</p><p class="item">Get a quote</p><p class="item">Novus AI assistant</p><p class="item">Careers and CV upload</p></div>
+<div class="card rise" style="--i:3"><p class="tag">For the team</p><h3>Behind the sign-in</h3><p class="item">Operations dashboard</p><p class="item">Shipment updates (Excel, CSV, API)</p><p class="item">Applicants, ranked by AI</p><p class="item">AI visibility report</p></div>
+<div class="card rise" style="--i:4"><p class="tag">In the office and on the road</p><h3>Live screens</h3><p class="item">Screen 1 · Management</p><p class="item">Screen 2 · Operations</p><p class="item">Screen 3 · Trucks on a map</p><p class="item">Driver page on the phone</p></div>
+</div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>The platform has three parts. Customers use the public website. The team uses the pages behind the sign-in. And the office has live screens, with truck positions coming from the drivers’ phones. All three read the same shipment records, so an update in one place shows everywhere.</aside>
+</section>
+
+<section hidden id="home" class="light2" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For customers · Website</p>
+<h2 class="rise" style="--i:1">A home page that explains Novus fast</h2>
+<p class="pt rise" style="--i:2"><b>Who you are and what you do:</b> forwarding, customs brokerage, trucking, in clear English.</p>
+<p class="pt rise" style="--i:3"><b>Two big buttons:</b> Get a Quote and Ask Novus AI, so visitors act right away.</p>
+<p class="pt rise" style="--i:4"><b>Works on phones</b> and loads quickly, with a live globe of your routes.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/home.jpg" alt="Novus home page with the headline Seamless Global Logistics Solutions"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>The home page is the front door. It says who Novus is and what it handles, and puts two actions up front: get a quote, or ask Novus AI a question. It works the same on a phone.</aside>
+</section>
+
+<section hidden id="track" class="light" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For customers · Track</p>
+<h2 class="rise" style="--i:1">Customers see where their cargo is</h2>
+<p class="pt rise" style="--i:2"><b>Type one number:</b> tracking number, house bill of lading or container number.</p>
+<p class="pt rise" style="--i:3"><b>See every step:</b> booked, in transit, arrived, customs, released, delivered, with dates.</p>
+<p class="pt rise" style="--i:4"><b>Private by default:</b> the consignee’s name is partly hidden on the public page.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/track.jpg" alt="Tracking page showing shipment NVF-24117 at the customs step with a timeline"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>Tracking cuts the “where is my cargo?” calls. The customer types any of their numbers and sees each step, including the Bureau of Customs steps, plus a plain-English note on what the step means. The consignee’s name is masked so strangers can’t read it.</aside>
+</section>
+
+<section hidden id="quote" class="light2" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For customers · Get a quote</p>
+<h2 class="rise" style="--i:1">Quote requests arrive complete</h2>
+<p class="pt rise" style="--i:2"><b>A guided form:</b> route, cargo, size and service, so your team gets everything in one go.</p>
+<p class="pt rise" style="--i:3"><b>No prices on the site,</b> as Novus asked. The customer sees a summary of the request and the next steps.</p>
+<p class="pt rise" style="--i:4"><b>Your team quotes,</b> with the full details already in hand.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/quote.jpg" alt="Get a quote page with the request form"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>The quote form asks the right questions up front, so the sales team does not have to chase details by phone. As requested, the site never shows a price: the customer sees a summary of what they asked for and what happens next.</aside>
+</section>
+
+<section hidden id="ask" class="light" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For customers · Novus AI</p>
+<h2 class="rise" style="--i:1">An assistant that answers day and night</h2>
+<p class="pt rise" style="--i:2"><b>Answers from Novus’s own information only:</b> services, cargo types, accreditations, contacts.</p>
+<p class="pt rise" style="--i:3"><b>Tracks shipments in the chat:</b> ask “Where is NVF-24117?” and it shows the status.</p>
+<p class="pt rise" style="--i:4"><b>Hands over to a person</b> for prices or anything it should not guess.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/ask.jpg" alt="Novus AI chat answering where shipment NVF-24117 is"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>Novus AI answers common questions in clear English, at any hour, using only Novus’s own information, and every answer shows where it came from. It can also look up a shipment. When someone asks about price, it sends them to the quote form or to a person instead of guessing.</aside>
+</section>
+
+<section hidden id="careers" class="light2" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For customers and HR · Careers</p>
+<h2 class="rise" style="--i:1">Applicants apply online, AI ranks them</h2>
+<p class="pt rise" style="--i:2"><b>Job openings with CV upload:</b> PDF, Word or text, with Data Privacy consent.</p>
+<p class="pt rise" style="--i:3"><b>HR sees a ranked list:</b> Strong, Possible or Low, scored on skills, experience, education and achievements.</p>
+<p class="pt rise" style="--i:4"><b>Better fit spotted:</b> it suggests when someone suits another opening more.</p>
+</div>
+<div class="duo">
+<img class="d1 slide-in" style="--i:2" src="img/careers.jpg" alt="Careers page listing job openings">
+<img class="d2 slide-in" style="--i:4" src="img/applicants.jpg" alt="Applicants page with a ranked list of candidates">
+</div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>Careers lets people apply with their CV. On the team side, HR gets the applicants already sorted: the AI reads each CV and scores it, then flags the strong ones first. It is a first screen to save time; HR still makes the decision.</aside>
+</section>
+
+<section hidden id="dashboard" class="light" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For the team · Dashboard</p>
+<h2 class="rise" style="--i:1">The whole operation on one page</h2>
+<p class="pt rise" style="--i:2"><b>Every shipment by stage,</b> from booked to delivered, counted for you.</p>
+<p class="pt rise" style="--i:3"><b>Alerts first:</b> customs holds, red lanes and free time about to run out at the port.</p>
+<p class="pt rise" style="--i:4"><b>Present on screen:</b> one button sends it to the boardroom monitor.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/dashboard.jpg" alt="Operations dashboard with shipment counts, pipeline and alerts"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>The dashboard is the team’s morning check. It counts shipments at each stage and puts what needs a person on top: holds, red lanes, and containers close to the end of their free time, where demurrage starts. In the demo, revenue and on-time numbers are marked as sample.</aside>
+</section>
+
+<section hidden id="updates" class="light2" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">For the team · Shipment updates</p>
+<h2 class="rise" style="--i:1">Three ways to put shipment data in</h2>
+<p class="pt rise" style="--i:2"><b>Excel or CSV upload,</b> with a preview that catches mistakes before saving.</p>
+<p class="pt rise" style="--i:3"><b>Quick add</b> for one shipment or one new step.</p>
+<p class="pt rise" style="--i:4"><b>Upload API:</b> Novus’s own system can send updates by itself, with no typing.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/updates.jpg" alt="Shipment updates page with Excel upload and preview"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>This is where shipment information enters the platform. Staff can upload the Excel sheet they already keep, add a single update by hand, or let Novus’s own system send updates automatically. A downloadable template shows the columns. The data is only as accurate as what Novus sends in.</aside>
+</section>
+
+<section hidden id="flow" class="dark" data-transition="fade">
+<svg class="fade" style="--i:3; position:absolute; left:0px; top:0px; width:1920px; height:1080px;" aria-label="Lines carrying updates from three sources into the shipment database and out to four screens" width="1920" height="1080" viewBox="0 0 1920 1080">
+<g fill="none" stroke="#9CC2FF" stroke-opacity="0.45" stroke-width="3">
+<path d="M528 380 C640 380 650 580 760 580"/>
+<path d="M528 580 L760 580"/>
+<path d="M528 780 C640 780 650 580 760 580"/>
+<path d="M1160 580 C1270 580 1280 400 1392 400"/>
+<path d="M1160 580 C1270 580 1280 520 1392 520"/>
+<path d="M1160 580 C1270 580 1280 640 1392 640"/>
+<path d="M1160 580 C1270 580 1280 760 1392 760"/>
+</g>
+<g fill="#F2B53A">
+<circle cx="760" cy="580" r="9"><animateMotion path="M-232 -200 C-120 -200 -110 0 0 0" dur="1.4s" begin="1.0s" repeatCount="3"/></circle>
+<circle cx="760" cy="580" r="9"><animateMotion path="M-232 0 L0 0" dur="1.4s" begin="1.3s" repeatCount="3"/></circle>
+<circle cx="760" cy="580" r="9"><animateMotion path="M-232 200 C-120 200 -110 0 0 0" dur="1.4s" begin="1.6s" repeatCount="3"/></circle>
+<circle cx="1392" cy="400" r="9"><animateMotion path="M-232 180 C-122 180 -112 0 0 0" dur="1.4s" begin="2.0s" repeatCount="3"/></circle>
+<circle cx="1392" cy="520" r="9"><animateMotion path="M-232 60 C-122 60 -112 0 0 0" dur="1.4s" begin="2.15s" repeatCount="3"/></circle>
+<circle cx="1392" cy="640" r="9"><animateMotion path="M-232 -60 C-122 -60 -112 0 0 0" dur="1.4s" begin="2.3s" repeatCount="3"/></circle>
+<circle cx="1392" cy="760" r="9"><animateMotion path="M-232 -180 C-122 -180 -112 0 0 0" dur="1.4s" begin="2.45s" repeatCount="3"/></circle>
+</g>
+</svg>
+<p class="eyebrow rise" style="--i:0">How it fits together</p>
+<h2 class="rise" style="--i:1">One database feeds every screen</h2>
+<div class="node rise" style="--i:2; left:128px; top:330px;"><p class="n1">Novus’s own system</p><p class="n2">sends updates by API</p></div>
+<div class="node rise" style="--i:3; left:128px; top:530px;"><p class="n1">Excel or CSV upload</p><p class="n2">on the Updates page</p></div>
+<div class="node rise" style="--i:4; left:128px; top:730px;"><p class="n1">Driver phones</p><p class="n2">truck GPS + Delivered</p></div>
+<div class="node db pop" style="--i:5; left:760px; top:480px;"><p class="n1">Shipment database</p><p class="n2">one record per shipment, every step with its date</p></div>
+<div class="node out rise" style="--i:7; left:1392px; top:350px;"><p class="n1">Track page</p><p class="n2">for customers</p></div>
+<div class="node out rise" style="--i:8; left:1392px; top:470px;"><p class="n1">Novus AI</p><p class="n2">answers status questions</p></div>
+<div class="node out rise" style="--i:9; left:1392px; top:590px;"><p class="n1">Ops dashboard</p><p class="n2">for the team</p></div>
+<div class="node out rise" style="--i:10; left:1392px; top:710px;"><p class="n1">Office screens 1–3</p><p class="n2">live on the monitors</p></div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>Here is the key idea. Updates come in from three places: Novus’s own system, an Excel or CSV upload, and the drivers’ phones. They all land in one shipment database. Every page reads from that same place, so when one update comes in, the tracking page, Novus AI, the dashboard and the office screens all show it. Nobody types the same thing twice.</aside>
+</section>
+
+<section hidden id="screens" class="dark" data-transition="fade">
+<div class="ov">
+<p class="eyebrow rise" style="--i:0">In the office · Live screens</p>
+<h2 class="rise" style="--i:1">Three monitors, one link each</h2>
+<div class="mons">
+<div class="mon pop" style="--i:2"><img src="img/screen1.jpg" alt="Screen 1, Management: verdict, key numbers, pipeline and alerts"><p class="tag">Screen 1 · Management</p><p class="desc">Today in one line, key numbers, the pipeline and what needs a person.</p><p class="link mono">boardroom.html?screen=1</p></div>
+<div class="mon pop" style="--i:3"><img src="img/screen2.jpg" alt="Screen 2, Operations: every active shipment, flagged rows on top"><p class="tag">Screen 2 · Operations</p><p class="desc">Every active shipment, flagged rows first, and what is due this week.</p><p class="link mono">boardroom.html?screen=2</p></div>
+<div class="mon pop" style="--i:4"><img src="img/screen3.jpg" alt="Screen 3, Trucks: a live map of the trucks with a list beside it"><p class="tag">Screen 3 · Trucks</p><p class="desc">A live map of every truck: on the road, waiting, arrived or no signal.</p><p class="link mono">boardroom.html?screen=3</p></div>
+</div>
+<p class="note rise" style="--i:5">Set-up: one PC with three monitors. Open each link on its own monitor and press F for full screen. The screens update by themselves.</p>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>For the three monitors in the office, each screen has its own link. Screen 1 is for management, Screen 2 is the operations board, and Screen 3 is the truck map. Easiest setup: one PC with three monitors, open each link, press F for full screen. They refresh on their own, keep the monitor awake and hide the mouse pointer. In the live version only management accounts can open them.</aside>
+</section>
+
+<section hidden id="trucks" class="light" data-transition="push">
+<div class="row">
+<div class="steps-col">
+<p class="eyebrow rise" style="--i:0">On the road · Truck tracking</p>
+<h2 class="rise" style="--i:1">The driver’s phone puts the truck on the map</h2>
+<div class="steps">
+<div class="step rise" style="--i:2"><p class="num">1</p><div><h3>Sign in</h3><p class="sd">The driver opens the driver page and enters a PIN.</p></div></div>
+<div class="step rise" style="--i:3"><p class="num">2</p><div><h3>Pick the truck and shipment</h3><p class="sd">And agrees to share location only during the trip.</p></div></div>
+<div class="step rise" style="--i:4"><p class="num">3</p><div><h3>Press Start trip</h3><p class="sd">The phone sends its GPS position every 15 seconds.</p></div></div>
+<div class="step rise" style="--i:5"><p class="num">4</p><div><h3>The office watches Screen 3</h3><p class="sd">The truck moves on the map, with speed and time left.</p></div></div>
+<div class="step rise" style="--i:6"><p class="num">5</p><div><h3>Press Delivered</h3><p class="sd">The shipment turns Delivered for the team and the customer.</p></div></div>
+</div>
+</div>
+<div class="phones">
+<img class="ph slide-in" style="--i:3" src="img/driver1.jpg" alt="Driver page: choosing the truck and the shipment">
+<img class="ph slide-in" style="--i:5" src="img/driver2.jpg" alt="Driver page during a trip, sending the location">
+</div>
+</div>
+<div class="foot"><span>Good to know: the page must stay open on the phone. A GPS device in the truck can be added later.</span><span class="foot-r"></span></div>
+<aside>Truck tracking uses the phone the driver already has, so no special hardware is needed to start. The driver signs in, picks the truck and shipment, and presses Start trip. The office sees the truck move on Screen 3. When the driver presses Delivered, the shipment is marked delivered everywhere, including the customer’s tracking page. Because this is a web page, it needs to stay open with the screen on; a phone holder and charger in the truck help. If Novus wants tracking that does not depend on the driver, a GPS device can be fitted to each truck and connected to the same map.</aside>
+</section>
+
+<section hidden id="visibility" class="light2" data-transition="push">
+<div class="row">
+<div class="txt">
+<p class="eyebrow rise" style="--i:0">Being found · AI visibility</p>
+<h2 class="rise" style="--i:1">Show up when people ask AI for a forwarder</h2>
+<p class="pt rise" style="--i:2"><b>Built to be read by AI tools</b> like ChatGPT and Google’s AI answers, not only by search engines.</p>
+<p class="pt rise" style="--i:3"><b>An AI Visibility Score</b> for the team: how each assistant sees Novus, and what people ask.</p>
+<p class="pt rise" style="--i:4"><b>Clear company facts</b> in one place, so AI tools describe Novus correctly.</p>
+</div>
+<div class="shot slide-in" style="--i:2"><img src="img/visibility.jpg" alt="AI visibility page"></div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>More and more importers ask an AI tool to recommend a forwarder. The site is written so these tools can read Novus’s facts clearly, and the AI visibility page shows the team how Novus appears and what to improve.</aside>
+</section>
+
+<section hidden id="privacy" class="light" data-transition="push">
+<div class="ov">
+<p class="eyebrow rise" style="--i:0">Keeping data safe</p>
+<h2 class="rise" style="--i:1">Privacy and security are built in</h2>
+<div class="grid4">
+<div class="card rise" style="--i:2"><p class="tag">Data Privacy Act of 2012</p><h3>A clear privacy notice</h3><p class="item">Explains what is collected and why. Novus confirms its Data Protection Officer and how long data is kept.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">Customers</p><h3>Names hidden on tracking</h3><p class="item">The public tracking page shows only part of the consignee’s name. CVs need the applicant’s consent.</p></div>
+<div class="card rise" style="--i:4"><p class="tag">Team</p><h3>Each person sees only their pages</h3><p class="item">Roles: Operations, HR, Management and Admin. HR sees applicants; Operations sees shipments.</p></div>
+<div class="card rise" style="--i:5"><p class="tag">Accounts</p><h3>2-step codes and an activity log</h3><p class="item">Management and Admin need a 2-step code. Wrong passwords lock the account; idle sessions sign out after 30 minutes.</p></div>
+</div>
+</div>
+<div class="foot"><span>Sign-in, roles and 2-step codes switch on with the live version.</span><span class="foot-r"></span></div>
+<aside>The platform follows the Data Privacy Act. There is a privacy notice; Novus only needs to name its Data Protection Officer and confirm how long it keeps data. Tracking hides most of the consignee’s name. In the live version every staff member has their own account with a role, so HR sees applicants and Operations sees shipments; management and admin accounts also need a 2-step code, and every action is logged.</aside>
+</section>
+
+<section hidden id="golive" class="light2" data-transition="push">
+<div class="ov">
+<p class="eyebrow rise" style="--i:0">Demo today, live tomorrow</p>
+<h2 class="rise" style="--i:1">What changes when the platform goes live</h2>
+<table class="gl rise" style="--i:2">
+<tr><th style="width:26%">Part</th><th style="width:37%">In this demo</th><th style="width:37%">In the live version</th></tr>
+<tr><td>Shipment data</td><td>Sample shipments, changes kept in your browser</td><td>Novus’s real shipments on a secure server</td></tr>
+<tr><td>Team pages</td><td>Open with the link</td><td>Personal sign-in with roles and 2-step codes</td></tr>
+<tr><td>Office screens</td><td>Demo passcode 2026</td><td>Management accounts only</td></tr>
+<tr><td>Truck map</td><td>Sample trucks; a phone reaches screens in the same browser</td><td>Every driver’s phone reaches every office screen</td></tr>
+<tr><td>CVs and applicants</td><td>Kept in your browser</td><td>Stored securely, HR only</td></tr>
+</table>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>To be clear about the demo: it runs on sample data, and changes stay in the browser you are using. Going live moves everything to a secure server with personal sign-ins. That is also what lets any driver’s phone show up on any office screen, not only on the same computer.</aside>
+</section>
+
+<section hidden id="close" class="dark">
+<div class="cv-body wide">
+<p class="eyebrow rise" style="--i:0">Try it yourself</p>
+<h1 class="rise" style="--i:1">Open the demo on any device</h1>
+<p class="lead rise" style="--i:2"><a href="https://garciaralphlawrence-svg.github.io/Novus-Demo/">garciaralphlawrence-svg.github.io/Novus-Demo</a></p>
+<div class="codes">
+<div class="code pop" style="--i:3"><p class="k">Sample tracking number</p><p class="v mono">NVF-24117</p></div>
+<div class="code pop" style="--i:4"><p class="k">Office screens passcode</p><p class="v mono">2026</p></div>
+<div class="code pop" style="--i:5"><p class="k">Driver page PIN</p><p class="v mono">1234</p></div>
+</div>
+</div>
+<div class="foot"><span>Novus Freight platform guide</span><span class="foot-r"></span></div>
+<aside>That is the whole platform. The demo link works on a phone or laptop. Try tracking NVF-24117, open the office screens with passcode 2026, and on a phone open the driver page with PIN 1234 and press Start trip to see the truck appear on Screen 3 in the same browser.</aside>
+</section>
+
+</div>
+<nav class="ctl" aria-label="Slides">
+  <button id="prev" type="button" aria-label="Previous slide">&#8592;</button>
+  <span id="pos" aria-live="polite">1 / 16</span>
+  <button id="next" type="button" aria-label="Next slide">&#8594;</button>
+  <button id="fs" type="button" aria-label="Full screen" title="Full screen (F)">&#x26F6;</button>
+</nav>
+<script src="player.js?v=1"></script>
+</body>
+</html>
