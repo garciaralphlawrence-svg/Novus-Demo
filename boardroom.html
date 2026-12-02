@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Boardroom screen · Novus Freight Inc.</title>
 <meta name="description" content="Novus Freight live boardroom screen for management: shipments, customs and arrivals, updating on its own.">
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/boardroom.css?v=6">
+<link rel="stylesheet" href="assets/js/leaflet/leaflet.css?v=1.9.4">
+<link rel="stylesheet" href="css/boardroom.css?v=8">
 </head>
 <body class="br locked">
 
@@ -22,7 +23,7 @@
     <img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="180" height="42">
     <span class="kick">Management only</span>
     <h1 id="lockTitle">Boardroom screen</h1>
-    <p>A live view of Novus operations for the screen in the boardroom or your office. Enter the executive passcode to open it.</p>
+    <p>Live screens for the monitors in the office: 1 Management, 2 Operations, 3 Trucks. Enter the executive passcode to open them.</p>
     <form id="lockForm" autocomplete="off">
       <label class="sr" for="pass">Executive passcode</label>
       <input id="pass" type="password" inputmode="numeric" maxlength="12" placeholder="Passcode" required>
@@ -40,6 +41,11 @@
     <img class="logo" src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35">
     <div class="bar-mid">
       <span class="live"><i></i>Live</span>
+      <nav class="scr" id="scr" aria-label="Screens">
+        <a href="?screen=1" data-s="1">1 · Management</a>
+        <a href="?screen=2" data-s="2">2 · Operations</a>
+        <a href="?screen=3" data-s="3">3 · Trucks</a>
+      </nav>
       <span class="upd" id="upd">Connecting to the shipment database…</span>
     </div>
     <div class="bar-right">
@@ -49,6 +55,7 @@
     </div>
   </header>
 
+  <div class="view" data-v="1">
   <p class="verdict" id="verdict" aria-live="polite"></p>
 
   <section class="tiles" id="tiles" aria-label="Key numbers"></section>
@@ -73,6 +80,43 @@
       <ul class="feed" id="feed"></ul>
     </div>
   </section>
+  </div>
+
+  <!-- Screen 2 · Operations wall -->
+  <div class="view" data-v="2" hidden>
+    <p class="verdict" id="v2verdict" aria-live="polite"></p>
+    <section class="tiles" id="v2tiles" aria-label="Shipments by stage"></section>
+    <section class="grid g2">
+      <div class="panel p-board">
+        <h2>Active shipments <span class="pg" id="v2page"></span></h2>
+        <div class="board" id="v2board" role="table" aria-label="Active shipments"></div>
+      </div>
+      <div class="panel p-week">
+        <h2>Due in the next 7 days</h2>
+        <ol class="week" id="v2week"></ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- Screen 3 · Trucks -->
+  <div class="view" data-v="3" hidden>
+    <p class="verdict" id="v3verdict" aria-live="polite"></p>
+    <section class="tiles t5" id="v3tiles" aria-label="Trucks"></section>
+    <section class="grid g3">
+      <div class="panel p-map">
+        <h2>Where the trucks are now <span class="pg">Map · OpenStreetMap</span></h2>
+        <div class="map" id="map" role="region" aria-label="Truck map"></div>
+      </div>
+      <div class="panel p-trucks">
+        <h2>Trucks</h2>
+        <ul class="trucks" id="v3list"></ul>
+        <div class="qr-card">
+          <div class="qr" id="drvQr" aria-hidden="true"></div>
+          <p><b>Driver phone</b>Scan to open the driver page. Sign in, pick the truck, press Start trip, and the truck moves on this map.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <footer class="ticker" aria-label="Latest shipment updates">
     <span class="t-lbl">Shipment feed</span>
@@ -84,6 +128,9 @@
 
 <script src="js/config.js?v=1"></script>
 <script src="js/db.js?v=8"></script>
-<script src="js/boardroom.js?v=8"></script>
+<script src="assets/js/leaflet/leaflet.js?v=1.9.4"></script>
+<script src="assets/js/qrcode.js"></script>
+<script src="js/trucks.js?v=1"></script>
+<script src="js/boardroom.js?v=10"></script>
 </body>
 </html>

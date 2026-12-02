@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Driver · Novus Freight Inc.</title>
+<meta name="description" content="Novus Freight driver page: start a trip and the office sees where the truck is.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04062e">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/driver.css?v=1">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="140" height="33">
+    <span class="kick">Driver</span>
+  </header>
+
+  <!-- 1. sign in -->
+  <section class="step" id="sIn">
+    <h1>Good day, driver</h1>
+    <p class="lead">Sign in to start your trip. The office will see where your truck is while the trip is running.</p>
+    <form id="inForm" autocomplete="off">
+      <label for="who">Your name</label>
+      <select id="who" required></select>
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="4-digit PIN" required>
+      <p class="err" id="inErr" role="alert"></p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p class="hint">Demo PIN: <b>1234</b>. In the live version each driver has their own account and PIN, made by the Novus admin.</p>
+  </section>
+
+  <!-- 2. pick truck + delivery -->
+  <section class="step" id="sPick" hidden>
+    <h1>Your trip</h1>
+    <p class="lead" id="hello"></p>
+    <form id="pickForm">
+      <label for="truck">Truck</label>
+      <select id="truck" required></select>
+      <label for="ship">Shipment you are carrying</label>
+      <select id="ship"></select>
+      <label class="ck"><input type="checkbox" id="consent" required> <span>I agree that Novus can see my location <b>only while this trip is running</b>. It stops when I press Stop or Delivered.</span></label>
+      <p class="err" id="pickErr" role="alert"></p>
+      <button class="btn go" type="submit">Start trip</button>
+    </form>
+    <button class="link" id="outBtn" type="button">Sign out</button>
+  </section>
+
+  <!-- 3. on trip -->
+  <section class="step" id="sTrip" hidden>
+    <div class="live"><i></i><span id="liveTxt">Sending your location</span></div>
+    <h1 id="tripTitle">Trip running</h1>
+    <p class="lead" id="tripSub"></p>
+    <div class="stats">
+      <div><small>Speed</small><b id="spd">–</b><em>km/h</em></div>
+      <div><small>Last sent</small><b id="sent">–</b><em id="sentU"></em></div>
+      <div><small>GPS accuracy</small><b id="acc">–</b><em>meters</em></div>
+    </div>
+    <p class="msg" id="gpsMsg" role="status"></p>
+    <button class="btn sim" id="simBtn" type="button" hidden>Demo: simulate driving</button>
+    <button class="btn done" id="delBtn" type="button">Delivered</button>
+    <button class="btn ghost" id="stopBtn" type="button">Stop trip</button>
+    <p class="hint">Keep this page open with the screen on. A phone holder and charger in the truck help. The office sees you on <b>Screen 3 · Trucks</b>.</p>
+  </section>
+
+  <!-- 4. done -->
+  <section class="step" id="sDone" hidden>
+    <div class="big-ok" aria-hidden="true">✓</div>
+    <h1 id="doneTitle">Trip finished</h1>
+    <p class="lead" id="doneSub">Your location is no longer being sent.</p>
+    <button class="btn" id="againBtn" type="button">Start another trip</button>
+  </section>
+
+  <footer class="foot">Demo · locations stay in this browser. In the live version they go to the Novus server and every office screen sees them.</footer>
+</main>
+<script src="js/config.js?v=1"></script>
+<script src="js/db.js?v=8"></script>
+<script src="js/trucks.js?v=1"></script>
+<script src="js/driver.js?v=1"></script>
+</body>
+</html>

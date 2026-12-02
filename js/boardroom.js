@@ -1,5 +1,8 @@
-/* Novus · Boardroom screen (boardroom.html)
-   A read-only, full-screen live view for management.
+/* Novus · Boardroom screens (boardroom.html)
+   Read-only, full-screen live views for the office monitors. One link per monitor:
+     boardroom.html?screen=1  Management   (verdict, key numbers, pipeline, alerts)
+     boardroom.html?screen=2  Operations   (every active shipment, paged, + what is due this week)
+     boardroom.html?screen=3  Trucks       (live map from the driver phones, js/trucks.js)
    - Shipment numbers come from the shipment database (js/db.js) and update on their own:
        demo  -> ShipmentDB.onChange fires when staff save an update in another tab (Shipment updates page)
        live  -> the screen also asks the API for new data every 20 seconds (ShipmentDB.refresh)
@@ -49,6 +52,7 @@
   document.addEventListener('keydown', function (e) {
     if (document.body.classList.contains('locked') || e.target.tagName === 'INPUT') return;
     if (e.key === 'f' || e.key === 'F') fullscreen();
+    if (e.key === '1' || e.key === '2' || e.key === '3') show(+e.key);
     if ((e.key === 'l' || e.key === 'L') && !DB.live) lock();
   });
   function fullscreen() {
@@ -66,8 +70,6 @@
   var idleT; function awake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, 4000); }
   ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, awake, { passive: true }); });
 
-  if (DB.live) { $('#lockBtn').style.display = 'none'; unlock(); }   // live: the server let only Management in
-  else if (read(OK_KEY) === '1') unlock(); else $('#pass').focus();
 
   /* ---------------- clock ---------------- */
   function tick() {
@@ -179,12 +181,14 @@
     run.innerHTML = items + (reduce ? '' : items);
     run.style.setProperty('--dur', Math.max(30, latest.length * 9) + 's');
     fresh.slice(0, 3).forEach(toast);
+    if (VIEW === 2) render2(o);
   }
 
-  function toast(s) {
+  function toast(s) { note('New shipment update', s.no + ' · ' + s.status, s.latest); }
+  function note(kick, title, text) {
     var t = document.createElement('div');
     t.className = 'toast';
-    t.innerHTML = '<small>New shipment update</small><b>' + esc(s.no) + ' · ' + esc(s.status) + '</b><p>' + esc(s.latest) + '</p>';
+    t.innerHTML = '<small>' + esc(kick) + '</small><b>' + esc(title) + '</b><p>' + esc(text) + '</p>';
     $('#toasts').appendChild(t);
     setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 600); }, 9000);
   }
@@ -194,8 +198,152 @@
     l.lastChild.textContent = ok ? 'Live' : 'Reconnecting';
   }
 
+  /* =================== SCREEN SWITCH (one link per monitor) =================== */
+  var VIEW = (function () { var n = +(new URLSearchParams(location.search).get('screen') || 1); return n >= 1 && n <= 3 ? n : 1; })();
+  var NAMES = { 1: 'Management', 2: 'Operations', 3: 'Trucks' };
+  function show(v) {
+    VIEW = v;
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (el) { el.hidden = +el.getAttribute('data-v') !== v; });
+    Array.prototype.forEach.call(document.querySelectorAll('#scr a'), function (a) {
+      var on = +a.getAttribute('data-s') === v; a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.body.setAttribute('data-view', v);
+    document.title = 'Screen ' + v + ' · ' + NAMES[v] + ' · Novus Freight Inc.';
+    try { history.replaceState(null, '', '?screen=' + v); } catch (e) { }
+    if (!started) return;
+    if (v === 2) render();
+    if (v === 3) { initMap(); renderTrucks(); setTimeout(function () { if (map) map.invalidateSize(); }, 60); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#scr a'), function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); show(+a.getAttribute('data-s')); });
+  });
+
+  /* =================== SCREEN 2 · OPERATIONS =================== */
+  var page2 = 0, pageT = null;
+  function priority(s, today) {
+    if (s.hold) return [0, 'On hold', 'bad'];
+    if (s.stage === 'customs' && s.lane === 'red') return [1, 'Red lane', 'bad'];
+    if (s.freeTimeEnds && (s.stage === 'arrived' || s.stage === 'customs')) {
+      var left = U.daysBetween(today, s.freeTimeEnds);
+      if (left <= 3) return [2, left < 0 ? 'Free time ended' : left === 0 ? 'Free time ends today' : 'Free time · ' + plural(left, 'day'), left <= 0 ? 'bad' : 'warn'];
+    }
+    if (s.stage === 'customs' && s.lane === 'yellow') return [3, 'Yellow lane', 'warn'];
+    return [{ customs: 4, arrived: 5, released: 6, transit: 7, booked: 8 }[s.stage] || 9, '', ''];
+  }
+  function render2(o) {
+    var today = U.today(), by = o.byStage, hot = o.hold.length + o.red.length;
+    $('#v2verdict').innerHTML = esc(plural(o.active.length, 'active shipment')) + ' on the board, ' + esc(plural(o.arriving.length, 'arrival')) + ' this week. ' +
+      (hot || o.ft.length ? 'Look first at the <b>' + esc(plural(hot + o.ft.length, 'flagged row')) + '</b> on top.' : '<em>No red flags right now.</em>');
+    var TT = [['Booked', by[0]], ['In transit', by[1]], ['Arrived', by[2]], ['In customs', by[3], hot ? 'warn' : ''], ['Released', by[4]], ['Delivered · 30 days', by[5]]];
+    $('#v2tiles').innerHTML = TT.map(function (x) { return '<div class="tile ' + (x[2] || '') + '"><small>' + esc(x[0]) + '</small><b>' + x[1] + '</b><em>From the shipment database</em></div>'; }).join('');
+
+    var rows = o.active.map(function (s) { return { s: s, p: priority(s, today) }; })
+      .sort(function (a, b) { return a.p[0] - b.p[0] || (a.s.etaDate < b.s.etaDate ? -1 : 1); });
+    var board = $('#v2board');
+    var per = window.innerWidth > 1100 ? Math.max(4, Math.floor((board.clientHeight || 520) / (board.querySelector('.b-row:not(.b-head)') ? board.querySelector('.b-row:not(.b-head)').offsetHeight + 6 : 62)) - 1) : 999;
+    var pages = Math.max(1, Math.ceil(rows.length / per));
+    if (page2 >= pages) page2 = 0;
+    var cut = rows.slice(page2 * per, page2 * per + per);
+    $('#v2page').textContent = pages > 1 ? 'Page ' + (page2 + 1) + ' of ' + pages + ' · turns on its own' : rows.length + ' shown';
+    board.innerHTML = '<div class="b-row b-head" role="row"><span role="columnheader">Shipment</span><span role="columnheader">Route</span><span role="columnheader">Status</span><span role="columnheader">Next</span><span role="columnheader">Flag</span></div>' +
+      (cut.length ? cut.map(function (r) {
+        var s = r.s;
+        return '<div class="b-row ' + r.p[2] + '" role="row"><span role="cell"><b class="no">' + esc(s.no) + '</b><small>' + esc(s.mode) + '</small></span>' +
+          '<span role="cell" class="rt">' + esc(short(s.origin) + ' → ' + short(s.destination)) + '</span>' +
+          '<span role="cell"><i class="st st-' + esc(s.stage) + (s.hold ? ' st-hold' : '') + '">' + esc(s.status) + '</i></span>' +
+          '<span role="cell" class="nx">' + esc(s.eta) + '</span>' +
+          '<span role="cell" class="fl">' + (r.p[1] ? '<i class="' + r.p[2] + '">' + esc(r.p[1]) + '</i>' : '<em>—</em>') + '</span></div>';
+      }).join('') : '<p class="empty">No active shipments.</p>');
+    clearTimeout(pageT);
+    if (pages > 1) pageT = setTimeout(function () { page2++; if (VIEW === 2) render(); }, 12000);
+
+    /* due this week: arrivals + free-time deadlines, by day */
+    var D = {};
+    function add(day, kind, cls, s) { var d = U.daysBetween(today, day); if (d < 0 || d > 7) return; (D[d] = D[d] || []).push({ kind: kind, cls: cls, s: s, day: day }); }
+    o.active.forEach(function (s) {
+      if (/^\d{4}-\d{2}-\d{2}/.test(s.etaDate) && (s.stage === 'booked' || s.stage === 'transit')) add(s.etaDate.slice(0, 10), 'Arrives', '', s);
+      if (s.freeTimeEnds && (s.stage === 'arrived' || s.stage === 'customs')) add(s.freeTimeEnds, 'Free time ends', 'warn', s);
+    });
+    var days = Object.keys(D).map(Number).sort(function (a, b) { return a - b; });
+    $('#v2week').innerHTML = days.length ? days.map(function (d) {
+      var when = d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : U.label(D[d][0].day);
+      return '<li><h3>' + esc(when) + '</h3>' + D[d].map(function (x) { return '<p class="' + x.cls + '"><b>' + esc(x.s.no) + '</b><span>' + esc(x.kind) + ' · ' + esc(short(x.s.destination)) + '</span></p>'; }).join('') + '</li>';
+    }).join('') : '<li class="empty">Nothing due in the next 7 days.</li>';
+  }
+  var rsT; window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (started && VIEW === 2) render(); }, 200); });
+
+  /* =================== SCREEN 3 · TRUCKS =================== */
+  var T = window.NovusTrucks, LF = window.L, map = null, marks = {}, prevTruck = {}, fitted = false;
+  var STATE = { moving: ['On the road', 'ok'], stopped: ['Stopped', 'warn'], arrived: ['Arrived', 'done'], lost: ['No signal', 'bad'] };
+  function initMap() {
+    if (map || !LF || !T) return;
+    map = LF.map('map', { zoomControl: false, attributionControl: true });
+    LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
+    LF.control.zoom({ position: 'bottomright' }).addTo(map);
+    map.setView([14.53, 121.0], 11);
+    T.fleet.forEach(function (f) { var r = T.route(f.id); if (r) LF.polyline(r, { color: '#60a5fa', weight: 3, opacity: 0.3, dashArray: '6 8' }).addTo(map); });
+    var q = $('#drvQr');
+    if (q && window.qrcode) {
+      try {
+        var url = new URL('driver.html', location.href).href, qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
+        q.innerHTML = '<a href="driver.html" target="_blank" rel="noopener" title="Open the driver page"><img alt="" src="' + qr.createDataURL(4, 1) + '"></a>';
+      } catch (e) { }
+    }
+  }
+  function icon(t) {
+    return LF.divIcon({ className: 'trk-wrap', iconSize: [44, 44], iconAnchor: [22, 22],
+      html: '<div class="trk s-' + t.state + (t.sample ? '' : ' phone') + '"><i style="transform:rotate(' + Math.round(t.dir || 0) + 'deg)"></i><span>' + esc(t.id.replace('T0', '')) + '</span></div>' });
+  }
+  function renderTrucks() {
+    if (!T || VIEW !== 3 || !started) return;
+    var list = T.list(), c = { moving: 0, stopped: 0, arrived: 0, lost: 0 }, phones = 0;
+    list.forEach(function (t) { c[t.state] = (c[t.state] || 0) + 1; if (!t.sample) phones++; });
+    $('#v3verdict').innerHTML = esc(plural(c.moving, 'truck')) + ' on the road, ' + esc(c.stopped + ' stopped or waiting') + '. ' +
+      (c.lost ? '<b>' + esc(plural(c.lost, 'truck')) + ' lost signal. Call the driver.</b>' : '<em>All trucks are reporting.</em>');
+    var tiles = [['On the road', c.moving, ''], ['Stopped / waiting', c.stopped, c.stopped ? 'warn' : ''], ['Arrived', c.arrived, ''], ['No signal', c.lost, c.lost ? 'bad' : ''], ['Live from driver phones', phones, '']];
+    var html = tiles.map(function (x, i) { return '<div class="tile ' + x[2] + '"><small>' + esc(x[0]) + '</small><b>' + x[1] + '</b><em>' + (i === 4 ? 'The rest are sample trucks' : 'Updates every few seconds') + '</em></div>'; }).join('');
+    if ($('#v3tiles').innerHTML !== html) $('#v3tiles').innerHTML = html;
+
+    $('#v3list').innerHTML = list.map(function (t) {
+      var st = STATE[t.state] || STATE.stopped, bits = [];
+      if (t.state === 'moving') bits.push(t.speed + ' km/h');
+      if (t.state === 'moving' && t.etaMin) bits.push('about ' + plural(t.etaMin, 'min') + ' left');
+      if (!t.sample) bits.push('updated ' + (t.age < 15000 ? 'just now' : Math.round(t.age / 1000) + 's ago'));
+      return '<li class="' + st[1] + '"><div class="tr-top"><b>' + esc(t.name) + '</b><i class="chip ' + st[1] + '">' + esc(st[0]) + '</i></div>' +
+        '<p>' + esc(t.note || '') + '</p>' +
+        '<em>' + esc(t.plate) + (t.driver ? ' · ' + esc(t.driver) : '') + (t.shipment ? ' · <span class="no">' + esc(t.shipment) + '</span>' : '') + (bits.length ? ' · ' + esc(bits.join(' · ')) : '') +
+        (t.sample ? ' <span class="tag">Sample</span>' : ' <span class="tag live">Driver phone</span>') + '</em></li>';
+    }).join('');
+
+    if (!map) return;
+    var pts = [];
+    list.forEach(function (t) {
+      pts.push(t.pos);
+      var m = marks[t.id];
+      if (!m) { m = marks[t.id] = LF.marker(t.pos, { icon: icon(t), keyboard: false, title: t.name }).addTo(map); m._k = ''; m.bindTooltip('', { direction: 'top', offset: [0, -18] }); }
+      else m.setLatLng(t.pos);
+      var k = t.state + '|' + Math.round((t.dir || 0) / 10) + '|' + t.sample;
+      if (m._k !== k) { m.setIcon(icon(t)); m._k = k; }
+      m.setTooltipContent(esc(t.name) + '<br>' + esc(t.note || ''));
+      /* tell the room when a driver phone reports something new */
+      var p = prevTruck[t.id];
+      if (p && !t.sample) {
+        if (p.source === 'sample') note('Driver started a trip', t.name + (t.shipment ? ' · ' + t.shipment : ''), (t.driver || 'The driver') + ' is now sending the truck position from the phone.');
+        else if (t.state !== p.state && t.state === 'arrived') note('Delivered', t.name + (t.shipment ? ' · ' + t.shipment : ''), 'The driver confirmed the delivery.');
+        else if (t.state !== p.state && t.state === 'lost') note('Signal lost', t.name, 'No position from the driver\'s phone for over 2 minutes.');
+      }
+      prevTruck[t.id] = { state: t.state, source: t.sample ? 'sample' : 'phone' };
+    });
+    if (!fitted && pts.length) { map.fitBounds(LF.latLngBounds(pts).pad(0.15)); fitted = true; }
+    else { var b = map.getBounds(); if (pts.some(function (p) { return !b.contains(p); })) map.fitBounds(LF.latLngBounds(pts).pad(0.15)); }
+  }
+
   function start() {
     setInterval(tick, 1000); tick();
+    if (T) { T.onChange(renderTrucks); setInterval(renderTrucks, 2000); }
+    show(VIEW);
+
     DB.ready().then(function () {
       render();
       DB.onChange(render);
@@ -205,4 +353,8 @@
     /* re-check dates at midnight-ish and keep "updated x ago" honest */
     setInterval(function () { if (!document.hidden) render(); }, 5 * 60 * 1000);
   }
+
+  /* open straight away when allowed (runs last, after everything above is set up) */
+  if (DB.live) { $('#lockBtn').style.display = 'none'; unlock(); }   // live: the server let only Management in
+  else if (read(OK_KEY) === '1') unlock(); else { show(VIEW); $('#pass').focus(); }
 })();
