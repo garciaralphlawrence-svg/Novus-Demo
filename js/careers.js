@@ -41,6 +41,7 @@
     cur = b.textContent; $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); renderJobs();
   });
   renderJobs();
+  $$('.nv-pending').forEach(function (el) { el.classList.remove('nv-pending'); });
 
   /* apply form */
   var f = $('#crForm'), msg = $('#crMsg');

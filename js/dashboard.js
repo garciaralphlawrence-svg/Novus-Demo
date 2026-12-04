@@ -208,5 +208,5 @@
     (function frame() { if (vis) { dots.forEach(function (o) { o.t = (o.t + o.v) % 1; }); place(); } requestAnimationFrame(frame); })();
   })();
 
-  DB.ready().then(function () { render(); DB.onChange(render); });
+  DB.ready().then(function () { render(); var m = $('#main'); if (m) m.classList.remove('nv-pending'); DB.onChange(render); });
 })();

@@ -311,3 +311,6 @@ body[data-page=track] .h1,body[data-page=quote] .h1{font-weight:650;letter-spaci
   .briefing,.ask-main .panel-head,.panel .panel-head{animation:none}
 }
 .eng i::after{transform-origin:left;animation:growX 1.2s .4s var(--expo) both}
+/* sections filled by JS stay hidden until their content is in, so the page does not jump while loading (safety: shown after 4s anyway) */
+.nv-pending,.main.nv-pending>section{visibility:hidden;animation:nvShow 0s 4s forwards}
+@keyframes nvShow{to{visibility:visible}}

@@ -23,8 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="data/shipments.json?v=4" as="fetch" crossorigin>
 <link rel="stylesheet" href="css/novus.css?v=5">
-<link rel="stylesheet" href="css/studio.css?v=5">
+<link rel="stylesheet" href="css/studio.css?v=6">
 </head>
 <body data-page="dashboard">
 <div class="app">
@@ -47,7 +48,7 @@
   <div class="side-foot"><div class="conn-mini"><span class="live-dot"></span><span>Shipment database<br><small>secure · sample data</small></span></div></div>
 </aside>
 <div class="mtop"><a class="brand" href="index.html"><img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="150" height="35"></a><nav aria-label="Team mobile"><a href="dashboard.html" class="on">Operations</a><a href="boardroom.html" target="_blank" rel="noopener">Boardroom</a><a href="updates.html">Updates</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a><a href="index.html">Website</a></nav></div>
-<main class="main" id="main">
+<main class="main nv-pending" id="main">
   <header class="top">
     <div><h1>Operations</h1><p>Novus Freight · <span id="dUpd"></span> · <span class="pill sim">From the shipment database (sample)</span></p></div>
     <div class="ctrls"><a class="btn sm dark" href="boardroom.html" target="_blank" rel="noopener">Present on screen</a><div class="seg" role="group" aria-label="Period"><button data-p="30" class="on">30 days</button><button data-p="90">90 days</button></div></div>
@@ -109,7 +110,7 @@
 <script src="js/templates.js?v=5"></script>
 <script src="js/engine.js?v=7"></script>
 <script src="js/site.js?v=8"></script>
-<script src="js/dashboard.js?v=5"></script>
+<script src="js/dashboard.js?v=6"></script>
 <script src="js/motion.js?v=5"></script>
 </body>
 </html>
