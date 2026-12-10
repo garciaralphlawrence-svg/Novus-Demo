@@ -120,6 +120,13 @@
           '</dl></div></div>';
         break;
       }
+      case 'qrtrack': {
+        h = '<div class="acard"><div class="acard-h"><h4>Track with your QR code</h4><span class="tag">Private</span></div>' +
+          '<div class="acard-b"><ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6"><li>Open the email Novus sent about your shipment.</li><li>On the Track page, scan its QR code with your camera or upload a picture of it.</li><li>Your shipment opens. No number to type.</li></ol>' +
+          '<p style="font-size:12.5px;margin-top:8px">No QR email? The Novus team can send it again.</p></div>' +
+          '<div class="acard-f"><a class="btn sm dark" href="track.html">Open the Track page</a></div></div>';
+        break;
+      }
       case 'docs': {
         h = '<div class="acard"><div class="acard-h"><span class="svc-ic-sm">' + T.ICONS.Customs + '</span><h4>' + esc(c.doc.title) + '</h4><span class="tag" data-cnt>0/' + c.doc.items.length + '</span></div>' +
           '<div class="acard-b"><ul class="check">' + c.doc.items.map(function (d) { return '<li role="checkbox" aria-checked="false" tabindex="0"><span class="bx"></span><span>' + esc(d) + '</span></li>'; }).join('') + '</ul>' +

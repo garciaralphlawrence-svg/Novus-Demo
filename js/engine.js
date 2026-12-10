@@ -198,26 +198,12 @@
 
     switch (intent) {
       case 'track': {
-        if (!no) {
-          out.text = L('Sure. What’s your Novus tracking number? It starts with NVF-. You can also use your HBL or container number.', 'Sige po. Ano po ang tracking number ninyo? Nagsisimula ito sa NVF-.');
-          out.chips = (DB() && DB().demo ? DB().list().slice(0, 3) : []).map(function (s) { return 'Track ' + s.no; });
-          out.source = SRC_DB;
-          break;
-        }
-        var sh = shipment(no);
-        if (!sh) {
-          out.text = L('I couldn’t find ' + no + ' in the shipment database. Please check the number, or I can connect you to the Novus team.', 'Wala po akong makitang ' + no + ' sa shipment database. Pakicheck po ang number, o ikokonekta ko kayo sa Novus team.');
-          out.cards.push({ type: 'handoff' }); out.chips = ['Track NVF-24117', 'Talk to a person'];
-          out.source = SRC_DB;
-          break;
-        }
-        var now = sh.events.filter(function (e) { return e[3] === 'now'; })[0] || sh.events.filter(function (e) { return e[5]; }).pop() || sh.events[sh.events.length - 1];
-        var nowTxt = now ? now[2].charAt(0).toLowerCase() + now[2].slice(1) : 'no steps recorded yet';
-        out.text = L(sh.no + ' is at “' + sh.status + '”: ' + nowTxt + (sh.lane && sh.stage === 'customs' ? ' (BOC ' + sh.lane + ' lane)' : '') + '. ' + sh.eta + '.',
-          'Ang ' + sh.no + ' ay nasa “' + sh.status + '” na: ' + nowTxt + '. ' + sh.eta + '.');
-        out.cards.push({ type: 'track', sh: sh });
-        out.chips = sh.stage === 'customs' ? [L('What does assessment mean?', 'Ano ibig sabihin ng assessment?'), 'Talk to a person'] : ['Track another shipment', 'Talk to a person'];
-        out.source = SRC_DB + ' › ' + sh.no + (sh.updatedLabel ? ' · updated ' + sh.updatedLabel : '');
+        // QR-only tracking: Novus AI never opens a shipment from a typed number (privacy).
+        out.text = L('For your privacy, tracking works with the QR code in the email Novus sends you. Open the Track page, then scan the QR code with your camera or upload a picture of it. No number to type.',
+          'Para sa privacy ninyo, gamit po ang QR code sa email ng Novus sa pag-track. Buksan ang Track page, tapos i-scan o i-upload ang QR code.');
+        out.cards.push({ type: 'qrtrack' });
+        out.chips = ['Talk to a person'];
+        out.source = 'Novus AI guide › How do I track my shipment?';
         break;
       }
       case 'service': {
@@ -344,13 +330,13 @@
         if (faq.id === 'accredited' || faq.id === 'networks') out.cards.push({ type: 'accred' });
         if (faq.id === 'founded') out.cards.push({ type: 'timeline' });
         if (faq.id === 'values') out.cards.push({ type: 'values' });
-        out.chips = faq.id === 'track' ? ['Track NVF-24117', 'Track NVF-24130'] : ['What services do you offer?', 'Talk to a person'];
+        out.chips = faq.id === 'track' ? ['Open the Track page', 'Talk to a person'] : ['What services do you offer?', 'Talk to a person'];
         out.source = (/track|assessment/.test(faq.id) ? 'Novus AI guide' : 'Company (nfiph.com)') + ' › ' + faq.q;
         break;
       }
       case 'greet': {
         out.text = L('Hi! I’m Novus AI. Ask me anything about Novus Freight Inc.: services, cargo types, customs, accreditations, contacts or your shipment.', 'Hello po! Ako si Novus AI. Magtanong lang tungkol sa Novus Freight Inc.: services, cargo types, customs, accreditations, contacts o ang shipment ninyo.');
-        out.chips = ['Nag ca-cater ba kayo ng perishable?', 'PEZA cargo?', 'Track NVF-24117'];
+        out.chips = ['Nag ca-cater ba kayo ng perishable?', 'PEZA cargo?', 'How do I track my shipment?'];
         out.source = 'Company (nfiph.com)';
         break;
       }
@@ -373,7 +359,7 @@
         out.text = L('I’m Novus’s assistant, so I can only help with Novus Freight: services, customs, shipping, the company and your shipment. Is there something about your cargo I can help with?',
           'Assistant po ako ng Novus, kaya Novus Freight lang ang kaya kong sagutin: services, customs, shipping, ang kumpanya at ang shipment ninyo. May tanong po ba kayo tungkol sa cargo ninyo?');
         out.cards.push({ type: 'scope' });
-        out.chips = ['What services do you offer?', 'Kwento mo naman about Novus', 'Track NVF-24117'];
+        out.chips = ['What services do you offer?', 'Kwento mo naman about Novus', 'How do I track my shipment?'];
         out.source = 'Scope limit · Novus topics only';
       }
     }
