@@ -133,7 +133,7 @@
     var body = rows.map(function (s) {
       var days = s.stageSince ? U.daysBetween(s.stageSince, today) : 0;
       var inStage = i === 5 ? 'Delivered ' + U.label(s.latestDate) : days <= 0 ? 'Today' : plural(days, 'day');
-      return '<tr><td class="mono"><a href="track.html?no=' + encodeURIComponent(s.no) + '" style="color:inherit">' + esc(s.no) + '</a></td><td>' + esc(s.consignee) + '</td><td>' + esc(short(s.origin) + ' → ' + short(s.destination)) + '</td><td><span class="pill ' + window.NovusUtil.statusPill(s) + '" style="margin-right:6px">' + esc(s.status) + (s.lane && s.stage === 'customs' && !s.hold ? ' · ' + esc(s.lane) : '') + '</span>' + esc(s.latest) + '</td><td>' + inStage + '</td></tr>';
+      return '<tr><td class="mono"><a href="' + esc(window.ShipmentDB.trackUrl(s.no)) + '" style="color:inherit">' + esc(s.no) + '</a></td><td>' + esc(s.consignee) + '</td><td>' + esc(short(s.origin) + ' → ' + short(s.destination)) + '</td><td><span class="pill ' + window.NovusUtil.statusPill(s) + '" style="margin-right:6px">' + esc(s.status) + (s.lane && s.stage === 'customs' && !s.hold ? ' · ' + esc(s.lane) : '') + '</span>' + esc(s.latest) + '</td><td>' + inStage + '</td></tr>';
     }).join('');
     if (!body) body = '<tr><td colspan="5" style="color:var(--muted)">No shipments in this stage right now.</td></tr>';
     $('#stageTbl').innerHTML = '<thead><tr><th>Shipment</th><th>Customer</th><th>Lane</th><th>Status</th><th>In stage</th></tr></thead><tbody>' + body + '</tbody>';
@@ -153,7 +153,7 @@
   function latest(o) {
     var L = o.all.slice().sort(function (a, b) { return a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : 0; }).slice(0, 6);
     $('#latestList').innerHTML = L.map(function (s) {
-      return '<li><span><a class="mono" href="track.html?no=' + encodeURIComponent(s.no) + '" style="color:inherit;font-weight:800">' + esc(s.no) + '</a> <span class="pill ' + window.NovusUtil.statusPill(s) + '" style="margin:0 6px">' + esc(s.status) + '</span>' + esc(s.latest) + (s.isNew || s.edited ? ' <span class="pill acc" style="margin-left:4px">Updated here</span>' : '') + '</span><em>' + esc(s.updatedLabel) + '</em></li>';
+      return '<li><span><a class="mono" href="' + esc(window.ShipmentDB.trackUrl(s.no)) + '" style="color:inherit;font-weight:800">' + esc(s.no) + '</a> <span class="pill ' + window.NovusUtil.statusPill(s) + '" style="margin:0 6px">' + esc(s.status) + '</span>' + esc(s.latest) + (s.isNew || s.edited ? ' <span class="pill acc" style="margin-left:4px">Updated here</span>' : '') + '</span><em>' + esc(s.updatedLabel) + '</em></li>';
     }).join('');
   }
 

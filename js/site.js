@@ -132,7 +132,7 @@
           '<div class="acard-b"><div class="mini-pipe">' + st.map(function (x) { return '<i class="' + (x === 'skip' ? 'done' : x) + '"></i>'; }).join('') + '</div>' +
           '<div class="mini-labels">' + STAGES.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' +
           '<dl class="kv"><dt>Route</dt><dd>' + esc(sh.origin) + ' → ' + esc(sh.destination) + '</dd><dt>Mode</dt><dd>' + esc(sh.mode) + '</dd><dt>Latest</dt><dd>' + esc(now[2]) + (now[1] ? ' · ' + esc(now[1]) : '') + '</dd><dt>ETA</dt><dd>' + esc(sh.eta) + '</dd></dl></div>' +
-          '<div class="acard-f"><a class="btn sm dark" href="track.html?no=' + esc(sh.no) + '">Open full tracking</a></div></div>';
+          '<div class="acard-f"><a class="btn sm dark" href="' + esc(window.ShipmentDB ? window.ShipmentDB.trackUrl(sh.no) : 'track.html') + '">Open full tracking</a></div></div>';
         break;
       }
       case 'handoff': {

@@ -377,6 +377,47 @@
       .catch(function () { return null; });
   }
 
+  /* ---------------- QR tracking keys ----------------
+     Customers no longer type a number. Each shipment gets a long secret key; the QR code in the
+     customer's email holds a link with that key (track.html?k=...). Nobody can guess another
+     customer's key the way they could guess the next tracking number.
+       demo -> the key is worked out from the tracking number with a fixed salt, so it is the same on
+               every device (good enough for a demo, NOT secret: the salt is in this public file).
+       live -> the server gives each shipment a random key, stored in the database (to build at go-live). */
+  var QR_SALT = 'novus-demo-qr-1';
+  function h53(str, seed) {
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, c; i < str.length; i++) { c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  function token(no) {
+    var n = normNo(no) || s(no).toUpperCase(); if (!n) return '';
+    var a = h53(QR_SALT + '|' + n, 7).toString(36), b = h53(n + '|' + QR_SALT, 31).toString(36);
+    return ('00000000000' + a).slice(-11) + ('00000000000' + b).slice(-11);
+  }
+  function cleanToken(k) { var m = s(k).toLowerCase().match(/[0-9a-z]{22}/); return m ? m[0] : ''; }
+  function byToken(k) {
+    k = cleanToken(k); if (!k || !cache) return null;
+    for (var i = 0; i < cache.length; i++) if (token(cache[i].tracking_no) === k) return view(cache[i]);
+    return null;
+  }
+  function lookupToken(k) {
+    k = cleanToken(k);
+    if (!k) return Promise.resolve(null);
+    var hit = byToken(k);
+    if (hit || !LIVE || onStaffPage()) return Promise.resolve(hit);
+    return fetch(API_BASE + '/api/track?k=' + encodeURIComponent(k), { credentials: 'same-origin' })   // live: server endpoint to build at go-live
+      .then(readReply)
+      .then(function (j) { if (!j.shipment) return null; seed = seed.filter(function (r) { return r.tracking_no !== j.shipment.tracking_no; }).concat([j.shipment]); rebuild(); return findText(j.shipment.tracking_no); })
+      .catch(function () { return null; });
+  }
+  function trackUrl(no, absolute) {
+    var rel = 'track.html?k=' + token(no);
+    try { return absolute ? new URL(rel, root.location.href).href : rel; } catch (e) { return rel; }
+  }
+
   /* ---------------- load ---------------- */
   function ready() {
     if (readyP) return readyP;
@@ -398,6 +439,10 @@
     get: function (no) { return cache ? view(raw(no)) : null; },
     find: findText,
     lookup: lookup,                 // Promise: find, asking the server for ONE shipment when needed (live public pages)
+    token: token,                   // secret QR key for a tracking number
+    byToken: byToken,               // shipment for a QR key (or null)
+    lookupToken: lookupToken,       // Promise: same, asking the server in the live version
+    trackUrl: trackUrl,             // track.html?k=... link that goes inside the QR code
     live: LIVE,
     demo: !LIVE,
     list: function () { return cache ? cache.map(view) : []; },

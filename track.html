@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <title>Track a shipment · Novus Freight Inc.</title>
 <meta name="description" content="Track your Novus Freight shipment, including BOC customs steps.">
 <meta name="robots" content="noindex, nofollow">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/novus.css?v=5">
+<link rel="stylesheet" href="css/novus.css?v=6">
 <link rel="stylesheet" href="css/studio.css?v=5">
 </head>
 <body data-page="track">
@@ -52,13 +52,26 @@
   <section class="track-hero">
     <p class="eyebrow">Track a shipment</p>
     <h1 class="h1" style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Where is my cargo?</h1>
-    <p class="lead" style="margin-top:12px">Every step comes from Novus’s shipment database, including the Bureau of Customs steps. Novus sends each update to it through the upload API or an Excel/CSV upload.</p>
-    <form class="track-form" id="trackForm" autocomplete="off">
-      <label class="sr" for="trackNo">Tracking, HBL or container number</label>
-      <input id="trackNo" placeholder="NVF-24117" maxlength="24">
-      <button class="btn lg" type="submit">Track</button>
-    </form>
-    <div class="samples" id="samples"><span>Sample numbers:</span></div>
+    <p class="lead" style="margin-top:12px">Use the QR code in your Novus email. No typing needed: upload the QR picture or scan it with your camera. Every step, including the Bureau of Customs steps, comes from Novus’s shipment database.</p>
+    <div class="qr-in" id="qrIn">
+      <label class="qr-drop" id="qrDrop" for="qrFile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z"/></svg>
+        <b>Upload the QR code from your email</b>
+        <span>Drop the picture here, <u>choose a file</u>, or paste a screenshot (Ctrl+V)</span>
+        <input type="file" id="qrFile" accept="image/*">
+      </label>
+      <div class="qr-or"><span>or</span></div>
+      <button class="btn lg qr-cam-btn" type="button" id="camBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan with camera</button>
+    </div>
+    <p class="form-msg qr-msg" id="qrMsg" role="status" aria-live="polite"></p>
+    <div class="qr-cam" id="cam" hidden>
+      <video id="camVid" playsinline muted></video>
+      <i class="qr-frame" aria-hidden="true"></i>
+      <p>Hold the QR code inside the box.</p>
+      <button class="btn sm ghost" type="button" id="camStop">Close camera</button>
+    </div>
+    <p class="qr-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Your QR code holds a private key for your shipment only. Please don’t post it publicly.</p>
+    <div class="qr-samples" id="samples" hidden></div>
   </section>
   <section id="trackOut" aria-live="polite"></section>
 </div>
@@ -73,11 +86,13 @@
 <script src="assets/js/lenis.min.js"></script>
 <script src="data/novus-kb.js?v=5"></script>
 <script src="js/config.js?v=1"></script>
-<script src="js/db.js?v=8"></script>
+<script src="js/db.js?v=9"></script>
 <script src="js/templates.js?v=5"></script>
 <script src="js/engine.js?v=7"></script>
-<script src="js/site.js?v=8"></script>
-<script src="js/track.js?v=8"></script>
+<script src="js/site.js?v=9"></script>
+<script src="assets/js/qrcode.js"></script>
+<script src="assets/js/jsQR.js?v=1.4.0"></script>
+<script src="js/track.js?v=9"></script>
 <script src="js/motion.js?v=5"></script>
 </body>
 </html>

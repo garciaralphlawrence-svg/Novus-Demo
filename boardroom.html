@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Boardroom screen · Novus Freight Inc.</title>
-<meta name="description" content="Novus Freight live boardroom screen for management: shipments, customs and arrivals, updating on its own.">
+<meta name="description" content="Novus Freight live office screens: management, operations and KPIs per department, updating on their own.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#04062e">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/js/leaflet/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="css/boardroom.css?v=8">
+<link rel="stylesheet" href="css/boardroom.css?v=9">
 </head>
 <body class="br locked">
 
@@ -21,16 +20,17 @@
 <section class="lock" id="lock" aria-labelledby="lockTitle">
   <div class="lock-card">
     <img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="180" height="42">
-    <span class="kick">Management only</span>
-    <h1 id="lockTitle">Boardroom screen</h1>
-    <p>Live screens for the monitors in the office: 1 Management, 2 Operations, 3 Trucks. Enter the executive passcode to open them.</p>
+    <span class="kick">Novus team only</span>
+    <h1 id="lockTitle">Office screens</h1>
+    <p>Each department has its own code and sees only its own KPIs. The Management code opens every screen: 1 Management, 2 Operations, 3 KPIs of every department.</p>
     <form id="lockForm" autocomplete="off">
-      <label class="sr" for="pass">Executive passcode</label>
-      <input id="pass" type="password" inputmode="numeric" maxlength="12" placeholder="Passcode" required>
-      <button class="go" type="submit">Open screen</button>
+      <label class="sr" for="pass">Department code</label>
+      <input id="pass" type="password" inputmode="numeric" maxlength="12" placeholder="Department code" required>
+      <button class="go" type="submit">Open</button>
     </form>
     <p class="err" id="lockErr" role="alert"></p>
-    <p class="hint">Demo passcode: <b class="mono">2026</b>. In the live version, only accounts with the Executive role can open this screen, and it closes when they sign out.</p>
+    <details class="hint demo-codes"><summary>Demo codes</summary><ul id="demoCodes"></ul></details>
+    <p class="hint">Demo only. In the live version each staff account is tied to its department at sign-in, so nobody needs to share a code.</p>
     <a class="back" href="dashboard.html">← Back to the Operations dashboard</a>
   </div>
 </section>
@@ -44,7 +44,7 @@
       <nav class="scr" id="scr" aria-label="Screens">
         <a href="?screen=1" data-s="1">1 · Management</a>
         <a href="?screen=2" data-s="2">2 · Operations</a>
-        <a href="?screen=3" data-s="3">3 · Trucks</a>
+        <a href="?screen=3" data-s="3">3 · KPIs</a>
       </nav>
       <span class="upd" id="upd">Connecting to the shipment database…</span>
     </div>
@@ -98,22 +98,20 @@
     </section>
   </div>
 
-  <!-- Screen 3 · Trucks -->
+  <!-- Screen 3 · KPIs per department -->
   <div class="view" data-v="3" hidden>
     <p class="verdict" id="v3verdict" aria-live="polite"></p>
-    <section class="tiles t5" id="v3tiles" aria-label="Trucks"></section>
+    <nav class="depts" id="v3tabs" aria-label="Departments"></nav>
     <section class="grid g3">
-      <div class="panel p-map">
-        <h2>Where the trucks are now <span class="pg">Map · OpenStreetMap</span></h2>
-        <div class="map" id="map" role="region" aria-label="Truck map"></div>
+      <div class="panel p-kpi">
+        <h2><span id="v3name">KPIs</span> <span class="pg" id="v3note"></span></h2>
+        <div class="kpis" id="v3kpis"></div>
       </div>
-      <div class="panel p-trucks">
-        <h2>Trucks</h2>
-        <ul class="trucks" id="v3list"></ul>
-        <div class="qr-card">
-          <div class="qr" id="drvQr" aria-hidden="true"></div>
-          <p><b>Driver phone</b>Scan to open the driver page. Sign in, pick the truck, press Start trip, and the truck moves on this map.</p>
-        </div>
+      <div class="panel p-att">
+        <h2>Needs attention</h2>
+        <ul class="att" id="v3att"></ul>
+        <h2 class="h2b" id="v3allH">All departments</h2>
+        <ul class="deps" id="v3all"></ul>
       </div>
     </section>
   </div>
@@ -127,10 +125,8 @@
 </div>
 
 <script src="js/config.js?v=1"></script>
-<script src="js/db.js?v=8"></script>
-<script src="assets/js/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="assets/js/qrcode.js"></script>
-<script src="js/trucks.js?v=1"></script>
-<script src="js/boardroom.js?v=10"></script>
+<script src="js/db.js?v=9"></script>
+<script src="js/departments.js?v=1"></script>
+<script src="js/boardroom.js?v=11"></script>
 </body>
 </html>

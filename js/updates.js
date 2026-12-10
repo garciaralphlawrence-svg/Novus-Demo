@@ -126,9 +126,10 @@
     var line = r.updated + ' shipment' + (r.updated === 1 ? '' : 's') + ' updated, ' + r.events + ' new event' + (r.events === 1 ? '' : 's') + (r.created ? ', ' + r.created + ' new shipment' + (r.created === 1 ? '' : 's') : '') + (r.errors ? '. ' + r.errors + ' row' + (r.errors === 1 ? '' : 's') + ' skipped' : '') + '.';
     var d = $('#done');
     d.innerHTML = '<div class="c-head"><div><h2>' + esc(title) + '</h2><p id="doneLine">' + esc(line) + '</p></div><span class="pill ok"><span class="dot"></span>Saved</span></div>' +
-      '<div class="done-links">' + r.touched.map(function (no) { return '<a class="chip" href="track.html?no=' + encodeURIComponent(no) + '">Track ' + esc(no) + '</a>'; }).join('') + '<a class="chip" href="dashboard.html">See the dashboard</a></div>' +
+      '<div class="done-links">' + r.touched.map(function (no) { return '<a class="chip" href="' + esc(DB.trackUrl(no)) + '">Track ' + esc(no) + '</a>'; }).join('') + '<a class="chip" href="dashboard.html">See the dashboard</a><button class="chip" type="button" id="doneQr">Make QR codes for these</button></div>' +
       '<p class="tpl-note">Tracking, Novus AI and the dashboard already show these changes (in this browser).</p>';
     d.hidden = false;
+    var qb = $('#doneQr'); if (qb) qb.addEventListener('click', function () { if (window.NovusQR) window.NovusQR.make(r.touched, 'this upload'); });
     msg($('#upMsg'), line, 'ok');
   }
 
@@ -177,7 +178,7 @@
     $('#slSub').textContent = all + ' shipments · latest status and last update for each' + (q ? ' · ' + L.length + ' match' + (L.length === 1 ? '' : 'es') : '');
     $('#slTbl').innerHTML = '<thead><tr><th>Tracking no.</th><th>Consignee</th><th>Route</th><th>Latest status</th><th>Last update</th></tr></thead><tbody>' +
       (L.length ? L.map(function (s) {
-        return '<tr><td class="mono"><a href="track.html?no=' + encodeURIComponent(s.no) + '" style="color:inherit;font-weight:700">' + esc(s.no) + '</a>' + (s.isNew ? ' <span class="pill acc">New</span>' : s.edited ? ' <span class="pill acc">Edited</span>' : '') + '</td><td>' + esc(s.consignee) + '</td><td>' + esc(shortPlace(s.origin) + ' → ' + shortPlace(s.destination)) + '<br><small style="color:var(--muted)">' + esc(s.mode) + '</small></td>' +
+        return '<tr><td class="mono"><a href="' + esc(DB.trackUrl(s.no)) + '" style="color:inherit;font-weight:700">' + esc(s.no) + '</a>' + (s.isNew ? ' <span class="pill acc">New</span>' : s.edited ? ' <span class="pill acc">Edited</span>' : '') + '</td><td>' + esc(s.consignee) + '</td><td>' + esc(shortPlace(s.origin) + ' → ' + shortPlace(s.destination)) + '<br><small style="color:var(--muted)">' + esc(s.mode) + '</small></td>' +
           '<td><span class="pill ' + pillOf(s) + '">' + esc(s.status) + (s.lane && s.stage === 'customs' && !s.hold ? ' · ' + esc(s.lane) : '') + '</span><br><small style="color:var(--muted)">' + esc(s.latest) + '</small></td><td style="white-space:nowrap">' + esc(s.updatedLabel) + '</td></tr>';
       }).join('') : '<tr><td colspan="5" style="color:var(--muted)">No shipments match “' + esc(q) + '”.</td></tr>') + '</tbody>';
   }

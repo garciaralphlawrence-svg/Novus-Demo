@@ -1,9 +1,11 @@
-/* Track page */
+/* Track page: customers open their shipment with the QR code from their Novus email
+   (upload the picture, paste a screenshot, scan with the camera, or open the link in the QR).
+   There is no typing box on purpose: tracking numbers are easy to guess, the QR key is not. */
 (function () {
   'use strict';
   var U = window.NovusUtil, esc = window.NovusT.esc;
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var out = $('#trackOut'), input = $('#trackNo');
+  var out = $('#trackOut'), current = '';
   var DB = window.ShipmentDB;
   var TIP = {
     booked: 'Space is confirmed. Nothing for you to do yet; Novus will tell you once it departs.',
@@ -23,20 +25,105 @@
   }
   function tipFor(sh) { return sh.hold ? TIP.hold : sh.stage === 'customs' && TIP[sh.lane] ? TIP[sh.lane] : TIP[sh.stage]; }
 
+  /* demo only: sample QR codes to try (the live site never lists customers' shipments) */
   function chips() {
-    // Privacy: the live site must never list real customers' tracking numbers.
-    if (!DB.demo) { $('#samples').innerHTML = ''; return; }
-    $('#samples').innerHTML = '<span>Sample numbers:</span>' + DB.list().slice(0, 4).map(function (s) { return '<button class="chip" type="button" data-no="' + esc(s.no) + '">' + esc(s.no) + '</button>'; }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { input.value = b.dataset.no; show(b.dataset.no); }); });
+    var box = $('#samples');
+    if (!DB.demo || !window.qrcode) { box.hidden = true; box.innerHTML = ''; return; }
+    var L = DB.list().slice(0, 3);
+    box.innerHTML = '<p><b>Demo: try a sample QR code.</b> Click one to open it, or save the picture and upload it above, like a customer would.</p><div class="qs-row">' +
+      L.map(function (s) { return '<button type="button" class="qs" data-k="' + esc(DB.token(s.no)) + '" title="Open sample shipment ' + esc(s.no) + '"><img alt="Sample QR code for ' + esc(s.no) + '" src="' + qrData(DB.trackUrl(s.no, true)) + '"><span class="mono">' + esc(s.no) + '</span></button>'; }).join('') + '</div>';
+    box.hidden = false;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { open(b.dataset.k); }); });
+  }
+  function qrData(text) { var q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createDataURL(4, 2); }
+
+  /* ---------- open a shipment from a QR key ---------- */
+  function keyFrom(text) {
+    var t = String(text || '').trim(), k = '';
+    try { k = new URL(t, location.href).searchParams.get('k') || ''; } catch (e) { }
+    if (!k && /^[0-9a-z]{22}$/i.test(t)) k = t;
+    return k.toLowerCase();
+  }
+  function open(k) {
+    current = k;
+    return DB.ready().then(function () { return DB.lookupToken(k); }).then(function (sh) { render(k, sh); return sh; });
+  }
+  function say(text, kind) { var m = $('#qrMsg'); m.textContent = text || ''; m.className = 'form-msg qr-msg' + (kind ? ' ' + kind : ''); }
+  function fromText(text) {
+    var k = keyFrom(text);
+    if (!k) { say('This QR code is not a Novus tracking code. Please use the QR code from your Novus email.', 'bad'); return; }
+    open(k).then(function (sh) { say(sh ? 'QR code read. Showing ' + sh.no + '.' : '', sh ? 'ok' : ''); if (sh) out.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
 
-  function show(raw) { return DB.lookup(raw).then(function (sh) { render(raw, sh); }); }
-  function render(raw, sh) {
-    var m = String(raw).toUpperCase().match(/NVF[\s-]?(\d{4,6})/), no = m ? 'NVF-' + m[1] : String(raw).toUpperCase().trim();
-    if (sh) no = sh.no;
-    try { history.replaceState(null, '', 'track.html?no=' + encodeURIComponent(no)); } catch (e) { }
+  /* ---------- read a QR picture ---------- */
+  function decodeCanvas(c, w, h) {
+    var d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+    var r = window.jsQR && window.jsQR(d.data, w, h, { inversionAttempts: 'attemptBoth' });
+    return r && r.data ? r.data : '';
+  }
+  function readImage(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) return say('Please upload a picture (PNG or JPG) of the QR code.', 'bad');
+    if (file.size > 15 * 1024 * 1024) return say('That picture is over 15 MB. Please use a smaller one or a screenshot.', 'bad');
+    say('Reading the QR code…');
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var found = '', c = document.createElement('canvas');
+      [1400, 900, 600, 2000].some(function (max) {
+        var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+        c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+        found = decodeCanvas(c, w, h); return !!found;
+      });
+      URL.revokeObjectURL(url);
+      if (!found) return say('No QR code found in this picture. Try a clearer picture, or crop it to just the QR code.', 'bad');
+      fromText(found);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); say('That file could not be opened as a picture.', 'bad'); };
+    img.src = url;
+  }
+  var fileIn = $('#qrFile'), drop = $('#qrDrop');
+  fileIn.addEventListener('change', function () { readImage(fileIn.files[0]); fileIn.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) readImage(f); });
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) if (/^image\//.test(items[i].type)) { e.preventDefault(); readImage(items[i].getAsFile()); return; }
+  });
+
+  /* ---------- scan with the camera ---------- */
+  var cam = $('#cam'), vid = $('#camVid'), stream = null, scanT = null, scanC = document.createElement('canvas');
+  function stopCam() {
+    clearTimeout(scanT); scanT = null;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null; vid.srcObject = null; cam.hidden = true;
+  }
+  function scan() {
+    if (!stream) return;
+    if (vid.readyState >= 2 && vid.videoWidth) {
+      var s = Math.min(1, 720 / Math.max(vid.videoWidth, vid.videoHeight)), w = Math.round(vid.videoWidth * s), h = Math.round(vid.videoHeight * s);
+      scanC.width = w; scanC.height = h; scanC.getContext('2d', { willReadFrequently: true }).drawImage(vid, 0, 0, w, h);
+      var txt = decodeCanvas(scanC, w, h);
+      if (txt) { stopCam(); fromText(txt); return; }
+    }
+    scanT = setTimeout(scan, 180);
+  }
+  $('#camBtn').addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return say('This browser cannot use the camera. Please upload a picture of the QR code instead.', 'bad');
+    say('Opening the camera…');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (st) {
+      stream = st; vid.srcObject = st; cam.hidden = false; say('');
+      vid.play().catch(function () { }); scan();
+      cam.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function () { say('The camera could not be opened (permission was not given). You can upload a picture of the QR code instead.', 'bad'); });
+  });
+  $('#camStop').addEventListener('click', stopCam);
+  window.addEventListener('pagehide', stopCam);
+
+  function render(k, sh) {
+    try { history.replaceState(null, '', 'track.html?k=' + encodeURIComponent(k)); } catch (e) { }
     if (!sh) {
-      out.innerHTML = '<div class="card empty-state" style="margin-top:28px"><h2 style="color:var(--text);font-size:20px">We couldn’t find ' + esc(no || 'that number') + '</h2><p style="margin-top:6px">Check the number on your Novus booking confirmation (it starts with NVF-), or use your HBL or container number. You can also ask the team.</p><div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-ask="Talk to a person">Talk to a person</button></div></div>';
+      out.innerHTML = '<div class="card empty-state" style="margin-top:28px"><h2 style="color:var(--text);font-size:20px">This QR code doesn’t match a shipment</h2><p style="margin-top:6px">It may be from an old email, or the shipment has been closed. Please use the QR code from your latest Novus email, or ask the team to send it again.</p><div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-ask="Talk to a person">Talk to a person</button></div></div>';
       bindAsk(); return;
     }
     var st = U.stageState(sh), events = sh.events;
@@ -77,13 +164,11 @@
   function bindAsk() {
     Array.prototype.forEach.call(out.querySelectorAll('[data-ask]'), function (b) { b.addEventListener('click', function () { window.NovusOpen && window.NovusOpen(b.getAttribute('data-ask')); }); });
   }
-  $('#trackForm').addEventListener('submit', function (e) { e.preventDefault(); if (input.value.trim()) DB.ready().then(function () { show(input.value); }); });
   DB.ready().then(function () {
     chips();
-    var pre = new URLSearchParams(location.search).get('no');
-    var first = DB.list()[0];
-    input.value = pre || (first ? first.no : '');
-    if (input.value) show(input.value);
-    DB.onChange(function () { chips(); if (input.value.trim()) show(input.value); });
+    var p = new URLSearchParams(location.search), k = keyFrom(p.get('k') || '');
+    if (k) open(k);
+    else if (p.get('no')) say('For your privacy, tracking now opens only with the QR code from your Novus email.', 'bad');
+    DB.onChange(function () { chips(); if (current) open(current); });
   });
 })();

@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/novus.css?v=5">
+<link rel="stylesheet" href="css/novus.css?v=6">
 <link rel="stylesheet" href="css/studio.css?v=5">
 </head>
 <body data-page="updates">
@@ -105,6 +105,26 @@
     <div class="up-actions"><button class="btn" type="button" id="pvSave">Save</button><button class="btn ghost" type="button" id="pvCancel">Cancel</button></div>
   </div>
   <div class="card up-done" id="done" hidden></div>
+  <section class="card" id="qrCard">
+    <div class="c-head"><div><h2>QR codes for customer emails</h2><p>Upload a file of shipment codes and get one QR code per shipment. Attach it to the customer’s email. They scan it or upload it on the Track page, so nobody types a tracking number.</p></div><span class="pill acc">New</span></div>
+    <div class="qr-gen">
+      <label class="drop" id="qrDrop" for="qrFile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>
+        <b>Drop an .xlsx or .csv file with shipment codes</b>
+        <span>Put the codes in a <span class="mono">tracking_no</span> column (the shipment update template works too), or <u>choose a file</u></span>
+        <input type="file" id="qrFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+      </label>
+      <div class="qr-side">
+        <button class="btn ghost" type="button" id="qrAll">Make QR codes for all shipments</button>
+        <p class="tpl-note">Each QR code holds a private link for that one shipment. Customers can’t open other shipments by changing a number.</p>
+      </div>
+    </div>
+    <p class="form-msg" id="qrMsg" role="status"></p>
+    <div id="qrOut" hidden>
+      <div class="qr-bar"><b id="qrCount"></b><button class="btn sm" type="button" id="qrDlAll">Download all pictures</button><button class="btn sm ghost" type="button" id="qrList">Download links list (Excel, for mail merge)</button></div>
+      <div class="qr-grid" id="qrGrid"></div>
+    </div>
+  </section>
   <section class="card" id="shipList">
     <div class="c-head"><div><h2>Shipments in the database</h2><p id="slSub">Latest status and last update for every shipment.</p></div>
       <label class="up-search"><span class="sr">Search shipments</span><input type="search" id="slSearch" placeholder="Search number, consignee, place or status"></label></div>
@@ -140,11 +160,13 @@
 <script src="assets/js/xlsx.full.min.js"></script>
 <script src="data/novus-kb.js?v=5"></script>
 <script src="js/config.js?v=1"></script>
-<script src="js/db.js?v=8"></script>
+<script src="js/db.js?v=9"></script>
 <script src="js/templates.js?v=5"></script>
 <script src="js/engine.js?v=7"></script>
-<script src="js/site.js?v=8"></script>
-<script src="js/updates.js?v=8"></script>
+<script src="js/site.js?v=9"></script>
+<script src="assets/js/qrcode.js"></script>
+<script src="js/updates.js?v=9"></script>
+<script src="js/qr-codes.js?v=1"></script>
 <script src="js/motion.js?v=5"></script>
 </body>
 </html>

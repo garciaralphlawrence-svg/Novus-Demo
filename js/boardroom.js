@@ -2,17 +2,20 @@
    Read-only, full-screen live views for the office monitors. One link per monitor:
      boardroom.html?screen=1  Management   (verdict, key numbers, pipeline, alerts)
      boardroom.html?screen=2  Operations   (every active shipment, paged, + what is due this week)
-     boardroom.html?screen=3  Trucks       (live map from the driver phones, js/trucks.js)
+     boardroom.html?screen=3  KPIs         (one department's KPIs vs target, js/departments.js; &dept=ops etc.)
    - Shipment numbers come from the shipment database (js/db.js) and update on their own:
        demo  -> ShipmentDB.onChange fires when staff save an update in another tab (Shipment updates page)
        live  -> the screen also asks the API for new data every 20 seconds (ShipmentDB.refresh)
    - Revenue and on-time % are sample figures, marked "Sample".
-   - Access: demo passcode below. In the live version this page sits behind the sign-in and only the
-     Executive role can open it; the passcode screen is then replaced by the server check. */
+   - Access: every department has its own code (js/departments.js). A department code opens ONLY that
+     department's KPIs on screen 3. The Management code opens all three screens and every department.
+     In the live version this page sits behind the sign-in and the account's role/department decides
+     what opens; the code screen is then replaced by the server check. */
 (function () {
   'use strict';
-  var DEMO_PASSCODE = '2026';
-  var OK_KEY = 'novus.boardroom.ok';
+  var DEPTS = window.NovusDepartments;
+  var OK_KEY = 'novus.boardroom.ok';      // 'all' (Management) or a department id
+  var ACCESS = null;
   var POLL_MS = 20000;
 
   var DB = window.ShipmentDB, U = DB.util;
@@ -26,14 +29,17 @@
 
   /* ---------------- lock ---------------- */
   var started = false;
-  function unlock() {
+  function allowed(a) { return a === 'all' || !!DEPTS.get(a); }
+  function unlock(a) {
+    ACCESS = a;
+    applyAccess();
     document.body.classList.remove('locked');
     $('#screen').hidden = false;
     if (!started) { started = true; start(); }
     keepAwake();
   }
   function lock() {
-    store(OK_KEY, null);
+    store(OK_KEY, null); ACCESS = null; clearTimeout(rotT);
     if (document.fullscreenElement) document.exitFullscreen().catch(function () { });
     document.body.classList.add('locked');
     $('#screen').hidden = true;
@@ -42,8 +48,10 @@
   }
   $('#lockForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    if ($('#pass').value.trim() === DEMO_PASSCODE) { store(OK_KEY, '1'); unlock(); return; }
-    $('#lockErr').textContent = 'That passcode is not right. Please try again.';
+    var code = $('#pass').value.trim(), d = DEPTS.byCode(code);
+    var a = code === DEPTS.MANAGEMENT_CODE ? 'all' : d ? d.id : null;
+    if (a) { store(OK_KEY, a); if (a !== 'all') { VIEW = 3; DEPT = a; } unlock(a); return; }
+    $('#lockErr').textContent = 'That code is not right. Please try again.';
     var c = $('.lock-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
     $('#pass').select();
   });
@@ -52,7 +60,7 @@
   document.addEventListener('keydown', function (e) {
     if (document.body.classList.contains('locked') || e.target.tagName === 'INPUT') return;
     if (e.key === 'f' || e.key === 'F') fullscreen();
-    if (e.key === '1' || e.key === '2' || e.key === '3') show(+e.key);
+    if ((e.key === '1' || e.key === '2' || e.key === '3') && ACCESS === 'all') show(+e.key);
     if ((e.key === 'l' || e.key === 'L') && !DB.live) lock();
   });
   function fullscreen() {
@@ -182,6 +190,7 @@
     run.style.setProperty('--dur', Math.max(30, latest.length * 9) + 's');
     fresh.slice(0, 3).forEach(toast);
     if (VIEW === 2) render2(o);
+    if (VIEW === 3) render3(o);
   }
 
   function toast(s) { note('New shipment update', s.no + ' · ' + s.status, s.latest); }
@@ -200,8 +209,20 @@
 
   /* =================== SCREEN SWITCH (one link per monitor) =================== */
   var VIEW = (function () { var n = +(new URLSearchParams(location.search).get('screen') || 1); return n >= 1 && n <= 3 ? n : 1; })();
-  var NAMES = { 1: 'Management', 2: 'Operations', 3: 'Trucks' };
+  var NAMES = { 1: 'Management', 2: 'Operations', 3: 'KPIs' };
+  /* what this code may open: Management sees everything, a department only its own KPI screen */
+  function applyAccess() {
+    var all = ACCESS === 'all';
+    if (!all) { VIEW = 3; DEPT = ACCESS; }
+    Array.prototype.forEach.call(document.querySelectorAll('#scr a'), function (a) {
+      var s = +a.getAttribute('data-s');
+      a.hidden = !all && s !== 3;
+      if (s === 3) a.textContent = all ? '3 · KPIs' : 'KPIs · ' + DEPTS.get(DEPT).name;
+    });
+    document.body.classList.toggle('dept-only', !all);
+  }
   function show(v) {
+    if (ACCESS && ACCESS !== 'all') v = 3;
     VIEW = v;
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (el) { el.hidden = +el.getAttribute('data-v') !== v; });
     Array.prototype.forEach.call(document.querySelectorAll('#scr a'), function (a) {
@@ -209,11 +230,10 @@
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.body.setAttribute('data-view', v);
-    document.title = 'Screen ' + v + ' · ' + NAMES[v] + ' · Novus Freight Inc.';
-    try { history.replaceState(null, '', '?screen=' + v); } catch (e) { }
+    document.title = (v === 3 && DEPTS.get(DEPT) ? 'KPIs · ' + DEPTS.get(DEPT).name : 'Screen ' + v + ' · ' + NAMES[v]) + ' · Novus Freight Inc.';
+    try { history.replaceState(null, '', '?screen=' + v + (v === 3 ? '&dept=' + DEPT : '')); } catch (e) { }
     if (!started) return;
-    if (v === 2) render();
-    if (v === 3) { initMap(); renderTrucks(); setTimeout(function () { if (map) map.invalidateSize(); }, 60); }
+    if (v === 2 || v === 3) render();
   }
   Array.prototype.forEach.call(document.querySelectorAll('#scr a'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); show(+a.getAttribute('data-s')); });
@@ -273,75 +293,78 @@
   }
   var rsT; window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (started && VIEW === 2) render(); }, 200); });
 
-  /* =================== SCREEN 3 · TRUCKS =================== */
-  var T = window.NovusTrucks, LF = window.L, map = null, marks = {}, prevTruck = {}, fitted = false;
-  var STATE = { moving: ['On the road', 'ok'], stopped: ['Stopped', 'warn'], arrived: ['Arrived', 'done'], lost: ['No signal', 'bad'] };
-  function initMap() {
-    if (map || !LF || !T) return;
-    map = LF.map('map', { zoomControl: false, attributionControl: true });
-    LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
-    LF.control.zoom({ position: 'bottomright' }).addTo(map);
-    map.setView([14.53, 121.0], 11);
-    T.fleet.forEach(function (f) { var r = T.route(f.id); if (r) LF.polyline(r, { color: '#60a5fa', weight: 3, opacity: 0.3, dashArray: '6 8' }).addTo(map); });
-    var q = $('#drvQr');
-    if (q && window.qrcode) {
-      try {
-        var url = new URL('driver.html', location.href).href, qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
-        q.innerHTML = '<a href="driver.html" target="_blank" rel="noopener" title="Open the driver page"><img alt="" src="' + qr.createDataURL(4, 1) + '"></a>';
-      } catch (e) { }
-    }
+  /* =================== SCREEN 3 · KPIs PER DEPARTMENT =================== */
+  var DEPT = (function () { var d = new URLSearchParams(location.search).get('dept'); return DEPTS.get(d) ? d : DEPTS.list[0].id; })();
+  var rotT = null, ROTATE_MS = 20000;
+  function kpiValues(d, o) {
+    return d.kpis.map(function (k) {
+      var live = typeof k.db === 'function', v = live ? k.db(o) : k.v;
+      return { k: k, v: v, live: live, g: DEPTS.grade(k, v) };
+    });
   }
-  function icon(t) {
-    return LF.divIcon({ className: 'trk-wrap', iconSize: [44, 44], iconAnchor: [22, 22],
-      html: '<div class="trk s-' + t.state + (t.sample ? '' : ' phone') + '"><i style="transform:rotate(' + Math.round(t.dir || 0) + 'deg)"></i><span>' + esc(t.id.replace('T0', '')) + '</span></div>' });
+  function score(vals) {
+    var graded = vals.filter(function (x) { return x.g[0] !== 'info'; });
+    return { on: graded.filter(function (x) { return x.g[0] === 'ok'; }).length, n: graded.length, behind: graded.filter(function (x) { return x.g[0] === 'behind'; }) };
   }
-  function renderTrucks() {
-    if (!T || VIEW !== 3 || !started) return;
-    var list = T.list(), c = { moving: 0, stopped: 0, arrived: 0, lost: 0 }, phones = 0;
-    list.forEach(function (t) { c[t.state] = (c[t.state] || 0) + 1; if (!t.sample) phones++; });
-    $('#v3verdict').innerHTML = esc(plural(c.moving, 'truck')) + ' on the road, ' + esc(c.stopped + ' stopped or waiting') + '. ' +
-      (c.lost ? '<b>' + esc(plural(c.lost, 'truck')) + ' lost signal. Call the driver.</b>' : '<em>All trucks are reporting.</em>');
-    var tiles = [['On the road', c.moving, ''], ['Stopped / waiting', c.stopped, c.stopped ? 'warn' : ''], ['Arrived', c.arrived, ''], ['No signal', c.lost, c.lost ? 'bad' : ''], ['Live from driver phones', phones, '']];
-    var html = tiles.map(function (x, i) { return '<div class="tile ' + x[2] + '"><small>' + esc(x[0]) + '</small><b>' + x[1] + '</b><em>' + (i === 4 ? 'The rest are sample trucks' : 'Updates every few seconds') + '</em></div>'; }).join('');
-    if ($('#v3tiles').innerHTML !== html) $('#v3tiles').innerHTML = html;
+  function spark(trend, v, cls) {
+    var pts = trend.concat([v]), lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), span = hi - lo || 1;
+    var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + (i * 100 / (pts.length - 1)).toFixed(1) + ' ' + (26 - (p - lo) / span * 22).toFixed(1); }).join(' ');
+    return '<svg class="spk ' + cls + '" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + '"/></svg>';
+  }
+  function setDept(id) {
+    if (ACCESS !== 'all' || !DEPTS.get(id)) return;
+    DEPT = id; show(3);
+  }
+  function render3(o) {
+    var d = DEPTS.get(DEPT), all = ACCESS === 'all';
+    if (!d) return;
+    var vals = kpiValues(d, o), sc = score(vals);
 
-    $('#v3list').innerHTML = list.map(function (t) {
-      var st = STATE[t.state] || STATE.stopped, bits = [];
-      if (t.state === 'moving') bits.push(t.speed + ' km/h');
-      if (t.state === 'moving' && t.etaMin) bits.push('about ' + plural(t.etaMin, 'min') + ' left');
-      if (!t.sample) bits.push('updated ' + (t.age < 15000 ? 'just now' : Math.round(t.age / 1000) + 's ago'));
-      return '<li class="' + st[1] + '"><div class="tr-top"><b>' + esc(t.name) + '</b><i class="chip ' + st[1] + '">' + esc(st[0]) + '</i></div>' +
-        '<p>' + esc(t.note || '') + '</p>' +
-        '<em>' + esc(t.plate) + (t.driver ? ' · ' + esc(t.driver) : '') + (t.shipment ? ' · <span class="no">' + esc(t.shipment) + '</span>' : '') + (bits.length ? ' · ' + esc(bits.join(' · ')) : '') +
-        (t.sample ? ' <span class="tag">Sample</span>' : ' <span class="tag live">Driver phone</span>') + '</em></li>';
+    $('#v3verdict').innerHTML = '<b class="dn">' + esc(d.name) + '</b> · ' + sc.on + ' of ' + sc.n + ' KPIs on target. ' +
+      (sc.behind.length ? 'Behind: <b>' + esc(sc.behind.map(function (x) { return x.k.t; }).join(', ')) + '</b>.' : '<em>Nothing is behind target.</em>');
+
+    /* the department row stays in place (it keeps the screen layout); a department code sees only its own name */
+    if (!all) $('#v3tabs').innerHTML = '<button type="button" class="on" aria-current="true" disabled>' + esc(d.name) + ' · your department</button>';
+    else {
+      $('#v3tabs').innerHTML = DEPTS.list.map(function (x) { return '<button type="button" data-d="' + esc(x.id) + '"' + (x.id === DEPT ? ' class="on" aria-current="true"' : '') + '>' + esc(x.name) + '</button>'; }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('#v3tabs [data-d]'), function (b) { b.addEventListener('click', function () { setDept(b.getAttribute('data-d')); }); });
+    }
+
+    $('#v3name').textContent = d.name + ' KPIs';
+    $('#v3note').textContent = all ? 'Changes department every 20 s' : 'Your department only';
+    $('#v3kpis').innerHTML = vals.map(function (x) {
+      var k = x.k, tgt = k.better === 'info' ? 'No target' : 'Target ' + (k.better === 'low' ? '≤ ' : '≥ ') + DEPTS.fmt(k.unit, k.target);
+      return '<div class="kpi k-' + x.g[0] + '">' + (x.live ? '<span class="tag live">Live</span>' : '<span class="tag">Sample</span>') +
+        '<small>' + esc(k.t) + '</small><b>' + esc(DEPTS.fmt(k.unit, x.v)) + '</b>' +
+        '<div class="kpi-f"><i class="chip ' + x.g[0] + '">' + esc(x.g[1]) + '</i><em>' + esc(tgt) + '</em></div>' + spark(k.trend || [x.v], x.v, x.g[0]) + '</div>';
     }).join('');
 
-    if (!map) return;
-    var pts = [];
-    list.forEach(function (t) {
-      pts.push(t.pos);
-      var m = marks[t.id];
-      if (!m) { m = marks[t.id] = LF.marker(t.pos, { icon: icon(t), keyboard: false, title: t.name }).addTo(map); m._k = ''; m.bindTooltip('', { direction: 'top', offset: [0, -18] }); }
-      else m.setLatLng(t.pos);
-      var k = t.state + '|' + Math.round((t.dir || 0) / 10) + '|' + t.sample;
-      if (m._k !== k) { m.setIcon(icon(t)); m._k = k; }
-      m.setTooltipContent(esc(t.name) + '<br>' + esc(t.note || ''));
-      /* tell the room when a driver phone reports something new */
-      var p = prevTruck[t.id];
-      if (p && !t.sample) {
-        if (p.source === 'sample') note('Driver started a trip', t.name + (t.shipment ? ' · ' + t.shipment : ''), (t.driver || 'The driver') + ' is now sending the truck position from the phone.');
-        else if (t.state !== p.state && t.state === 'arrived') note('Delivered', t.name + (t.shipment ? ' · ' + t.shipment : ''), 'The driver confirmed the delivery.');
-        else if (t.state !== p.state && t.state === 'lost') note('Signal lost', t.name, 'No position from the driver\'s phone for over 2 minutes.');
-      }
-      prevTruck[t.id] = { state: t.state, source: t.sample ? 'sample' : 'phone' };
-    });
-    if (!fitted && pts.length) { map.fitBounds(LF.latLngBounds(pts).pad(0.15)); fitted = true; }
-    else { var b = map.getBounds(); if (pts.some(function (p) { return !b.contains(p); })) map.fitBounds(LF.latLngBounds(pts).pad(0.15)); }
+    var att = vals.filter(function (x) { return x.g[0] === 'behind' || x.g[0] === 'close'; }).sort(function (a, b) { return a.g[0] === b.g[0] ? 0 : a.g[0] === 'behind' ? -1 : 1; });
+    $('#v3att').innerHTML = att.length ? att.map(function (x) {
+      return '<li class="' + x.g[0] + '"><span class="k">' + esc(x.g[1]) + '</span><strong>' + esc(x.k.t) + '</strong><p>Now ' + esc(DEPTS.fmt(x.k.unit, x.v)) + ', target ' + (x.k.better === 'low' ? '≤ ' : '≥ ') + esc(DEPTS.fmt(x.k.unit, x.k.target)) + '.</p></li>';
+    }).join('') : '<li class="ok"><span class="k">All clear</span><strong>Every KPI is on target</strong><p>Nothing in ' + esc(d.name) + ' needs a push right now.</p></li>';
+
+    /* Management sees how every department is doing; a department sees only its own */
+    $('#v3allH').hidden = $('#v3all').hidden = !all;
+    if (all) {
+      $('#v3all').innerHTML = DEPTS.list.map(function (x) {
+        var s = score(kpiValues(x, o)), r = s.n ? s.on / s.n : 1, c = r >= 0.8 ? 'ok' : r >= 0.5 ? 'close' : 'behind';
+        return '<li class="' + (x.id === DEPT ? 'on' : '') + '"><button type="button" data-d2="' + esc(x.id) + '"><span>' + esc(x.name) + '</span><div class="tr"><i class="' + c + '" style="transform:scaleX(' + r.toFixed(2) + ')"></i></div><b>' + s.on + '/' + s.n + '</b></button></li>';
+      }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-d2]'), function (b) { b.addEventListener('click', function () { setDept(b.getAttribute('data-d2')); }); });
+    }
+
+    /* on the TV, Management's KPI screen goes through the departments on its own */
+    clearTimeout(rotT);
+    if (all && VIEW === 3) rotT = setTimeout(function () {
+      var i = DEPTS.list.map(function (x) { return x.id; }).indexOf(DEPT);
+      DEPT = DEPTS.list[(i + 1) % DEPTS.list.length].id;
+      if (VIEW === 3 && ACCESS === 'all') show(3);
+    }, ROTATE_MS);
   }
 
   function start() {
     setInterval(tick, 1000); tick();
-    if (T) { T.onChange(renderTrucks); setInterval(renderTrucks, 2000); }
     show(VIEW);
 
     DB.ready().then(function () {
@@ -355,6 +378,9 @@
   }
 
   /* open straight away when allowed (runs last, after everything above is set up) */
-  if (DB.live) { $('#lockBtn').style.display = 'none'; unlock(); }   // live: the server let only Management in
-  else if (read(OK_KEY) === '1') unlock(); else { show(VIEW); $('#pass').focus(); }
+  $('#demoCodes').innerHTML = '<li><span>Management (all screens)</span><b class="mono">' + esc(DEPTS.MANAGEMENT_CODE) + '</b></li>' +
+    DEPTS.list.map(function (d) { return '<li><span>' + esc(d.name) + '</span><b class="mono">' + esc(d.code) + '</b></li>'; }).join('');
+  var saved = read(OK_KEY); if (saved === '1') saved = 'all';   // older demo sessions
+  if (DB.live) { $('#lockBtn').style.display = 'none'; unlock('all'); }   // live: the server decides what opens
+  else if (saved && allowed(saved)) unlock(saved); else { show(VIEW); $('#pass').focus(); }
 })();
