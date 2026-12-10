@@ -23,7 +23,7 @@
   function maskName(n) {
     return String(n || '').split(/\s+/).filter(Boolean).map(function (w) { return w.length <= 2 ? w : w.slice(0, 2) + '•••'; }).join(' ') || '·';
   }
-  function tipFor(sh) { return sh.hold ? TIP.hold : sh.stage === 'customs' && TIP[sh.lane] ? TIP[sh.lane] : TIP[sh.stage]; }
+  function tipFor(sh) { if (sh.delay && sh.delay.customer) return 'Your shipment is paused until Novus receives what is listed in the yellow box above. Once you send it, Novus continues right away and this page updates.'; return sh.hold ? TIP.hold : sh.stage === 'customs' && TIP[sh.lane] ? TIP[sh.lane] : TIP[sh.stage]; }
 
   /* demo only: sample QR codes to try (the live site never lists customers' shipments) */
   function chips() {
