@@ -132,7 +132,7 @@
     var doneCount = st.filter(function (x) { return x === 'done' || x === 'skip'; }).length + (sh.stage === 'delivered' ? 0 : 0.5);
     var pct = Math.min(1, doneCount / 6);
     var pill = U.statusPill(sh);
-    out.innerHTML =
+    out.innerHTML = delayBox(sh) +
       '<div class="tr-grid">' +
       '<div class="card reveal in" style="padding:26px">' +
       '<div class="tr-head"><div><small style="color:var(--muted);font-weight:700">' + esc(sh.direction) + ' · ' + esc(sh.mode) + '</small><h2>' + esc(sh.no) + '</h2></div><span class="pill ' + pill + '"><span class="dot"></span>' + esc(now[0]) + '</span></div>' +
@@ -160,6 +160,13 @@
     }
     requestAnimationFrame(step);
     bindAsk();
+  }
+  /* a delay, told plainly: if it is waiting on the customer, say exactly what is needed from them */
+  function delayBox(sh) {
+    var d = sh.delay; if (!d) return '';
+    if (d.customer) return '<div class="delay-box you" role="alert"><span class="dl-k">Action needed from you</span><h3>Your shipment is waiting on you</h3><p>' + esc(d.reason || 'Novus needs something from you to continue. Please contact your Novus representative.') + '</p>' +
+      '<p class="dl-s">Waiting since ' + esc(d.sinceLabel || 'recently') + '. The shipment moves again as soon as Novus receives it.</p><div class="dl-a"><button class="btn sm" type="button" data-ask="Talk to a person">Contact Novus</button></div></div>';
+    return '<div class="delay-box"><span class="dl-k">Delayed · ' + esc(d.label) + '</span><h3>There is a delay, but nothing is needed from you</h3><p>' + esc(d.reason || 'Novus is following it up.') + '</p><p class="dl-s">Since ' + esc(d.sinceLabel || 'recently') + '. Novus updates this page as soon as it moves.</p></div>';
   }
   function bindAsk() {
     Array.prototype.forEach.call(out.querySelectorAll('[data-ask]'), function (b) { b.addEventListener('click', function () { window.NovusOpen && window.NovusOpen(b.getAttribute('data-ask')); }); });

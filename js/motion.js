@@ -227,7 +227,7 @@
   }
   if (page === 'track' || page === 'quote' || page === 'careers') {
     var th = $('main .h1'); if (th) lines(th, { delay: 0.05 });
-    enter($$('main .cr-hero .eyebrow, main .h1 ~ .lead, .track-form, .samples').concat(page === 'careers' ? [] : $$('main .eyebrow')).filter(function (e) { return !e.closest('.reveal'); }), { delay: 0.2 });
+    enter($$('main .cr-hero .eyebrow, main .h1 ~ .lead, .qr-in, .qr-samples').concat(page === 'careers' ? [] : $$('main .eyebrow')).filter(function (e) { return !e.closest('.reveal'); }), { delay: 0.2 });
     if (page === 'quote') enter($$('.q-grid > *'), { delay: 0.35, y: 40, stagger: 0.12, dur: 1 });
     if (page === 'careers') { enter($$('.cr-values li'), { delay: 0.3, y: 20, stagger: 0.06 }); enter($$('.cr-head, .cr-job'), { delay: 0.45, y: 34, stagger: 0.06, dur: 0.9 }); }
   }

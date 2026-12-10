@@ -24,12 +24,15 @@
     ['event_title', '', 'What happened, in plain words. Customers see it, e.g. Vessel arrived at MICP.'],
     ['event_note', '', 'Extra detail for the step (optional).'],
     ['boc_lane', '', 'green, yellow or red, once BOC assigns it.'],
-    ['free_time_ends', '', 'Last free day at the port before demurrage, YYYY-MM-DD.']
+    ['free_time_ends', '', 'Last free day at the port before demurrage, YYYY-MM-DD.'],
+    ['delay_by', '', 'Who the delay is waiting on: customer, novus, boc, port, carrier, weather or other. Put none to clear it.'],
+    ['delay_reason', '', 'The delay in plain words. Customers see it on Track. If delay_by is customer, say exactly what they need to send or do.']
   ];
   var EXAMPLE = [
     { tracking_no: 'NVF-25001', hbl_no: 'NVFHBL-25001', container_no: 'SMPL 250001-1', mode: 'Sea · FCL 1x20', service: 'nvocc', direction: 'Import', origin: 'Xiamen, China', destination: 'Manila (MICP)', consignee: 'Sample importer · Pasig', vessel_flight: 'Sample vessel · V.001N', eta: '2026-12-05', status: 'Booked', event_date: '', event_title: '', event_note: '', boc_lane: '', free_time_ends: '' },
     { tracking_no: 'NVF-25001', status: 'Booked', event_date: '2026-11-28', event_title: 'Booking confirmed with the shipping line' },
-    { tracking_no: 'NVF-24117', status: 'Released', event_date: '2026-11-28 14:30', event_title: 'Released by BOC, gate pass issued', event_note: 'Trailer truck booked for delivery' }
+    { tracking_no: 'NVF-24117', status: 'Released', event_date: '2026-11-28 14:30', event_title: 'Released by BOC, gate pass issued', event_note: 'Trailer truck booked for delivery', delay_by: 'none' },
+    { tracking_no: 'NVF-24121', delay_by: 'customer', delay_reason: 'Please send the signed packing list so the BOC exam can be scheduled.' }
   ];
   function fullRow(r) { var o = {}; DB.FIELDS.forEach(function (f) { o[f] = r[f] == null ? '' : r[f]; }); return o; }
 
@@ -136,6 +139,7 @@
   /* ---------- quick add ---------- */
   var qNo = $('#qNo'), qStatus = $('#qStatus');
   qStatus.innerHTML = DB.STATUSES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
+  $('#qDelay').innerHTML = '<option value="">No change</option>' + Object.keys(DB.DELAYS).map(function (k) { return '<option value="' + k + '">' + esc(DB.DELAYS[k]) + '</option>'; }).join('') + '<option value="none">No delay (clear it)</option>';
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function fillQuick() {
     var cur = qNo.value;
@@ -158,12 +162,14 @@
     if (!no) return msg($('#qMsg'), 'Choose a shipment.', 'bad');
     if (!date) return msg($('#qMsg'), 'Enter a valid date.', 'bad');
     var when = date + (/^\d{2}:\d{2}$/.test(time) ? 'T' + time : '');
-    DB.addEvent(no, { status: qStatus.value, date: when, note: $('#qNote').value.trim(), boc_lane: $('#qLane').value }).then(function (r) {
+    var dBy = $('#qDelay').value, dWhy = $('#qDelayWhy').value.trim();
+    if (dBy && dBy !== 'none' && !dWhy && !(DB.get(no).delay && DB.get(no).delay.by === dBy)) return msg($('#qMsg'), 'Say what the delay is about (customers see it).', 'bad');
+    DB.addEvent(no, { status: qStatus.value, date: when, note: $('#qNote').value.trim(), boc_lane: $('#qLane').value, delay_by: dBy, delay_reason: dWhy }).then(function (r) {
       if (r.errors) return msg($('#qMsg'), r.rows[0].errors.join('; '), 'bad');
       if (!r.events && !r.updated) return msg($('#qMsg'), 'That step is already recorded.', 'bad');
       var s = DB.get(no);
       msg($('#qMsg'), 'Saved. ' + no + ' is now “' + s.status + '”.', 'ok');
-      $('#qNote').value = ''; $('#qLane').value = '';
+      $('#qNote').value = ''; $('#qLane').value = ''; $('#qDelay').value = ''; $('#qDelayWhy').value = '';
       showDone('Quick update saved', r);
     }).catch(function (e) { msg($('#qMsg'), 'Not saved: ' + e.message, 'bad'); });
   });
@@ -179,7 +185,7 @@
     $('#slTbl').innerHTML = '<thead><tr><th>Tracking no.</th><th>Consignee</th><th>Route</th><th>Latest status</th><th>Last update</th></tr></thead><tbody>' +
       (L.length ? L.map(function (s) {
         return '<tr><td class="mono"><a href="' + esc(DB.trackUrl(s.no)) + '" style="color:inherit;font-weight:700">' + esc(s.no) + '</a>' + (s.isNew ? ' <span class="pill acc">New</span>' : s.edited ? ' <span class="pill acc">Edited</span>' : '') + '</td><td>' + esc(s.consignee) + '</td><td>' + esc(shortPlace(s.origin) + ' → ' + shortPlace(s.destination)) + '<br><small style="color:var(--muted)">' + esc(s.mode) + '</small></td>' +
-          '<td><span class="pill ' + pillOf(s) + '">' + esc(s.status) + (s.lane && s.stage === 'customs' && !s.hold ? ' · ' + esc(s.lane) : '') + '</span><br><small style="color:var(--muted)">' + esc(s.latest) + '</small></td><td style="white-space:nowrap">' + esc(s.updatedLabel) + '</td></tr>';
+          '<td><span class="pill ' + pillOf(s) + '">' + esc(s.status) + (s.lane && s.stage === 'customs' && !s.hold ? ' · ' + esc(s.lane) : '') + '</span>' + (s.delay ? ' <span class="pill ' + (s.delay.customer ? 'warn' : 'sim') + '" title="' + esc(s.delay.reason) + '">Delay · ' + esc(s.delay.customer ? 'customer' : s.delay.label) + '</span>' : '') + '<br><small style="color:var(--muted)">' + esc(s.latest) + '</small></td><td style="white-space:nowrap">' + esc(s.updatedLabel) + '</td></tr>';
       }).join('') : '<tr><td colspan="5" style="color:var(--muted)">No shipments match “' + esc(q) + '”.</td></tr>') + '</tbody>';
   }
   search.addEventListener('input', table);

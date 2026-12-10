@@ -106,6 +106,7 @@
     table(cur, o);
     alerts(o);
     latest(o);
+    delays(o);
     /* bars */
     function bars(el, rows, fmt, acc) {
       var m = rows[0][1];
@@ -148,6 +149,19 @@
     o.green.forEach(function (s) { A.push(['ok', 'Green lane', s.no + ' · ' + short(s.destination), s.latest]); });
     $('#alerts').innerHTML = A.length ? A.slice(0, 6).map(function (a) { return '<li><span class="pill ' + a[0] + '"><span class="dot"></span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><p>' + esc(a[3]) + '</p></li>'; }).join('')
       : '<li><span class="pill ok"><span class="dot"></span>All clear</span><b>Nothing needs a person right now</b><p>No red lanes, holds or free-time deadlines in the shipment database.</p></li>';
+  }
+
+  /* delays by cause: who each delayed shipment is waiting on */
+  function delays(o) {
+    var DB = window.ShipmentDB, list = o.all.filter(function (s) { return s.delay; }), by = {};
+    list.forEach(function (s) { by[s.delay.by] = (by[s.delay.by] || 0) + 1; });
+    var cust = by.customer || 0, other = list.length - cust;
+    $('#dlySum').innerHTML = '<div class="dly-big"><b>' + list.length + '</b><span>delayed shipments</span></div>' +
+      '<div class="dly-split"><div class="you"><b>' + cust + '</b><span>waiting on the customer</span></div><div><b>' + other + '</b><span>other causes</span></div></div>' +
+      '<ul class="dly-causes">' + Object.keys(DB.DELAYS).filter(function (k) { return by[k]; }).map(function (k) { return '<li class="' + (k === 'customer' ? 'you' : '') + '"><span>' + esc(DB.DELAYS[k]) + '</span><b>' + by[k] + '</b></li>'; }).join('') + '</ul>';
+    $('#dlyList').innerHTML = list.length ? list.sort(function (a, b) { return a.delay.customer === b.delay.customer ? 0 : a.delay.customer ? -1 : 1; }).map(function (s) {
+      return '<li><span><a class="mono" href="' + esc(DB.trackUrl(s.no)) + '" style="color:inherit;font-weight:800">' + esc(s.no) + '</a> <span class="pill ' + (s.delay.customer ? 'warn' : 'sim') + '" style="margin:0 6px">' + esc(s.delay.label) + '</span>' + esc(s.delay.reason) + '</span><em>since ' + esc(s.delay.sinceLabel) + '</em></li>';
+    }).join('') : '<li><span>No delays right now.</span></li>';
   }
 
   function latest(o) {

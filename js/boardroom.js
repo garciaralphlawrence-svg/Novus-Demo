@@ -108,6 +108,7 @@
       if (s.freeTimeEnds && ['arrived', 'customs'].indexOf(s.stage) > -1) { var left = U.daysBetween(today, s.freeTimeEnds); if (left <= 3) o.ft.push({ s: s, left: left }); }
       if (['booked', 'transit'].indexOf(s.stage) > -1 && /^\d{4}-\d{2}-\d{2}/.test(s.etaDate)) { var dd = U.daysBetween(today, s.etaDate); if (dd >= 0 && dd <= 7) o.arriving.push({ s: s, d: dd }); }
     });
+    o.delays = o.active.filter(function (s) { return s.delay; });
     o.ft.sort(function (a, b) { return a.left - b.left; });
     o.arriving.sort(function (a, b) { return a.d - b.d; });
     return o;
@@ -160,6 +161,7 @@
     o.red.forEach(function (s) { A.push(['bad', 'Red lane', s.no + ' · ' + short(s.destination), s.latest]); });
     o.ft.forEach(function (f) { A.push([f.left <= 0 ? 'bad' : 'warn', 'Free time', f.s.no + ' · ' + short(f.s.destination), f.left < 0 ? 'Free time ended ' + plural(-f.left, 'day') + ' ago. Demurrage may be running.' : f.left === 0 ? 'Free time ends today. Pull-out truck should go out today.' : plural(f.left, 'day') + ' of free time left at the port.']); });
     o.yellow.forEach(function (s) { A.push(['warn', 'Yellow lane', s.no + ' · ' + short(s.destination), s.latest]); });
+    o.delays.filter(function (s) { return s.delay.customer; }).forEach(function (s) { A.push(['warn', 'Waiting on customer', s.no + ' · ' + short(s.destination), s.delay.reason]); });
     var shown = A.slice(0, 5);
     $('#alerts').innerHTML = shown.length ? shown.map(function (a) { return '<li class="' + a[0] + '"><span class="k">' + a[1] + '</span><strong>' + esc(a[2]) + '</strong><p>' + esc(a[3]) + '</p></li>'; }).join('') + (A.length > 5 ? '<li class="more">+ ' + (A.length - 5) + ' more on the Operations dashboard</li>' : '')
       : '<li class="ok"><span class="k">All clear</span><strong>Nothing needs a person</strong><p>No holds, red lanes or free-time deadlines right now.</p></li>';
@@ -248,7 +250,9 @@
       var left = U.daysBetween(today, s.freeTimeEnds);
       if (left <= 3) return [2, left < 0 ? 'Free time ended' : left === 0 ? 'Free time ends today' : 'Free time · ' + plural(left, 'day'), left <= 0 ? 'bad' : 'warn'];
     }
+    if (s.delay && s.delay.customer) return [2.5, 'Waiting on customer', 'warn'];
     if (s.stage === 'customs' && s.lane === 'yellow') return [3, 'Yellow lane', 'warn'];
+    if (s.delay) return [3.5, 'Delayed · ' + s.delay.label, 'warn'];
     return [{ customs: 4, arrived: 5, released: 6, transit: 7, booked: 8 }[s.stage] || 9, '', ''];
   }
   function render2(o) {
@@ -258,7 +262,11 @@
     var TT = [['Booked', by[0]], ['In transit', by[1]], ['Arrived', by[2]], ['In customs', by[3], hot ? 'warn' : ''], ['Released', by[4]], ['Delivered · 30 days', by[5]]];
     $('#v2tiles').innerHTML = TT.map(function (x) { return '<div class="tile ' + (x[2] || '') + '"><small>' + esc(x[0]) + '</small><b>' + x[1] + '</b><em>From the shipment database</em></div>'; }).join('');
 
-    var rows = o.active.map(function (s) { return { s: s, p: priority(s, today) }; })
+    var rows = o.active.map(function (s) {
+      var p = priority(s, today).slice();
+      if (s.delay && s.delay.customer && p[1] !== 'Waiting on customer') p[1] = (p[1] ? p[1] + ' · ' : '') + 'waiting on customer';   // never hide who the delay is on
+      return { s: s, p: p };
+    })
       .sort(function (a, b) { return a.p[0] - b.p[0] || (a.s.etaDate < b.s.etaDate ? -1 : 1); });
     var board = $('#v2board');
     var per = window.innerWidth > 1100 ? Math.max(4, Math.floor((board.clientHeight || 520) / (board.querySelector('.b-row:not(.b-head)') ? board.querySelector('.b-row:not(.b-head)').offsetHeight + 6 : 62)) - 1) : 999;

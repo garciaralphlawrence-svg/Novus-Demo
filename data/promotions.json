@@ -1,0 +1,57 @@
+{
+  "_about": "SAMPLE promotions for the demo. Novus replaces these on the Promotions page (promotions.html).",
+  "promos": [
+    {
+      "id": "holiday-2026",
+      "tag": "Holiday season",
+      "title": "Shipping before the holidays? Book early.",
+      "text": "Ports and airlines get busy in December. Send your shipment details early and the Novus team will plan your space and customs papers ahead of the rush.",
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "link": "quote",
+      "cta": "Book my shipment",
+      "theme": "navy",
+      "order": 1,
+      "sample": true
+    },
+    {
+      "id": "first-import",
+      "tag": "First-time importers",
+      "title": "Importing for the first time? Talk to a Licensed Customs Broker.",
+      "text": "Not sure what documents, permits or duties apply to your cargo? Novus's brokers walk you through it before your goods leave the origin.",
+      "start": "2026-11-15",
+      "end": "2027-03-31",
+      "link": "ask",
+      "cta": "Ask what I need",
+      "theme": "blue",
+      "order": 2,
+      "sample": true
+    },
+    {
+      "id": "peza-support",
+      "tag": "PEZA locators",
+      "title": "PEZA cargo, handled end to end.",
+      "text": "Novus is PEZA-accredited and handles customs clearance and trucking for PEZA cargoes, from the port to the locator.",
+      "start": "2026-11-01",
+      "end": "",
+      "link": "services",
+      "cta": "See our services",
+      "theme": "light",
+      "order": 3,
+      "sample": true
+    },
+    {
+      "id": "new-year-2027",
+      "tag": "Coming in January",
+      "title": "New year, new schedule.",
+      "text": "Our 2027 cut-off schedule for sea and air shipments will be posted here in January.",
+      "start": "2027-01-02",
+      "end": "2027-01-31",
+      "link": "contact",
+      "cta": "Contact us",
+      "theme": "navy",
+      "order": 4,
+      "sample": true
+    }
+  ]
+}

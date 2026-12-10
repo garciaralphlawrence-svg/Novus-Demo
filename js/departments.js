@@ -33,7 +33,7 @@
         { t: 'Free-time alerts (3 days)', unit: '', target: 0, better: 'low', db: function (o) { return o.ft.length; }, trend: [3, 2, 2, 1, 1] },
         { t: 'Arrival to release', unit: 'days', target: 4, better: 'low', v: 3.6, trend: [4.4, 4.1, 3.9, 3.8, 3.7] },
         { t: 'Bookings confirmed in 24 hrs', unit: '%', target: 95, better: 'high', v: 93.1, trend: [90, 91.5, 92, 94, 93.5] },
-        { t: 'Arriving in 7 days', unit: '', target: 0, better: 'info', db: function (o) { return o.arriving.length; }, trend: [3, 4, 2, 5, 3] }
+        { t: 'Delays caused by Novus', unit: '', target: 0, better: 'low', db: function (o) { return o.delays.filter(function (s) { return s.delay.by === 'novus'; }).length; }, trend: [2, 1, 1, 0, 1] }
       ]
     },
     {
@@ -66,7 +66,7 @@
         { t: 'New accounts this month', unit: '', target: 5, better: 'high', v: 6, trend: [3, 4, 5, 4, 5] },
         { t: 'Repeat customers', unit: '%', target: 65, better: 'high', v: 71, trend: [66, 67, 69, 70, 70] },
         { t: 'Customer complaints', unit: '', target: 3, better: 'low', v: 2, trend: [5, 4, 3, 3, 2] },
-        { t: 'Customer messages answered same day', unit: '%', target: 95, better: 'high', v: 96.5, trend: [92, 93, 95, 95.5, 96] }
+        { t: 'Shipments waiting on the customer', unit: '', target: 0, better: 'info', db: function (o) { return o.delays.filter(function (s) { return s.delay.customer; }).length; }, trend: [3, 4, 2, 3, 2] }
       ]
     },
     {

@@ -11,6 +11,7 @@ export const ROLES = {
 export const PAGES = {
   'dashboard.html': ['operations', 'management'],
   'updates.html': ['operations', 'management'],
+  'promotions.html': ['management'],
   'boardroom.html': ['management'],
   'applicants.html': ['hr', 'management'],
   'visibility.html': ['management'],

@@ -44,7 +44,7 @@
     try { var f = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); return STAFF_DATA_PAGES.indexOf(f) > -1; } catch (e) { return false; }
   }
 
-  var SEED_URL = 'data/shipments.json?v=4';
+  var SEED_URL = 'data/shipments.json?v=5';
   var KEY = 'novus.shipdb.v1';
   var STATUSES = ['Booked', 'In transit', 'Arrived', 'Customs', 'On hold', 'Released', 'Delivered'];
   var STAGES = ['Booked', 'In transit', 'Arrived', 'Customs', 'Released', 'Delivered'];
@@ -61,15 +61,38 @@
     'delivered': 'Delivered', 'pod': 'Delivered', 'completed': 'Delivered', 'done': 'Delivered'
   };
   var SERVICES = { nvocc: 'nvocc', international: 'international', domestic: 'domestic', customs: 'customs', trucking: 'trucking' };
-  var FIELDS = ['tracking_no', 'hbl_no', 'container_no', 'mode', 'service', 'direction', 'origin', 'destination', 'consignee', 'vessel_flight', 'eta', 'status', 'event_date', 'event_title', 'event_note', 'boc_lane', 'free_time_ends'];
+  var FIELDS = ['tracking_no', 'hbl_no', 'container_no', 'mode', 'service', 'direction', 'origin', 'destination', 'consignee', 'vessel_flight', 'eta', 'status', 'event_date', 'event_title', 'event_note', 'boc_lane', 'free_time_ends', 'delay_by', 'delay_reason'];
   var HEADER_ALIAS = {
     'tracking': 'tracking_no', 'tracking_number': 'tracking_no', 'tracking_no.': 'tracking_no', 'trackingno': 'tracking_no', 'job_no': 'tracking_no', 'shipment_no': 'tracking_no',
     'hbl': 'hbl_no', 'hbl_number': 'hbl_no', 'hawb': 'hbl_no', 'house_bl': 'hbl_no',
     'container': 'container_no', 'container_number': 'container_no', 'awb': 'container_no', 'awb_no': 'container_no',
     'vessel': 'vessel_flight', 'flight': 'vessel_flight', 'vessel/flight': 'vessel_flight', 'vessel_or_flight': 'vessel_flight',
     'lane': 'boc_lane', 'boc': 'boc_lane', 'free_time': 'free_time_ends', 'free_time_end': 'free_time_ends',
+    'delay': 'delay_by', 'delay_cause': 'delay_by', 'delayed_by': 'delay_by', 'delay_owner': 'delay_by', 'waiting_on': 'delay_by',
+    'delay_note': 'delay_reason', 'delay_details': 'delay_reason', 'reason': 'delay_reason',
     'date': 'event_date', 'event': 'event_title', 'title': 'event_title', 'note': 'event_note', 'notes': 'event_note', 'remarks': 'event_note'
   };
+
+  /* Delays: who the shipment is waiting on. 'customer' means the customer must act (a document, a payment,
+     a decision); the Track page then tells them plainly what is needed. 'none' clears the delay. */
+  var DELAYS = {
+    customer: 'Waiting on the customer', novus: 'Novus', boc: 'Bureau of Customs', port: 'Port or terminal',
+    carrier: 'Shipping line or airline', weather: 'Weather', other: 'Other'
+  };
+  var DELAY_ALIAS = {
+    customer: 'customer', client: 'customer', consignee: 'customer', shipper: 'customer', importer: 'customer', exporter: 'customer', 'waiting on customer': 'customer',
+    novus: 'novus', internal: 'novus', us: 'novus', office: 'novus',
+    boc: 'boc', customs: 'boc', 'bureau of customs': 'boc',
+    port: 'port', terminal: 'port', arrastre: 'port', 'port congestion': 'port', 'port or terminal': 'port',
+    carrier: 'carrier', 'shipping line': 'carrier', airline: 'carrier', vessel: 'carrier', 'shipping line or airline': 'carrier',
+    weather: 'weather', typhoon: 'weather', storm: 'weather', other: 'other',
+    none: '-', clear: '-', cleared: '-', resolved: '-', 'no delay': '-', no: '-'
+  };
+  function normDelay(v) {
+    var t = s(v).toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+    if (!t) return '';
+    return DELAY_ALIAS[t] || null;
+  }
 
   var seed = [], local = { changed: {} }, cache = null, readyP = null, listeners = [];
 
@@ -196,6 +219,7 @@
       origin: r.origin || '', destination: r.destination || '', consignee: r.consignee || '', vessel: r.vessel_flight || '',
       status: r.status, stage: stage, lane: r.boc_lane || '', hold: r.status === 'On hold', freeTimeEnds: r.free_time_ends || '',
       etaDate: r.eta || '', eta: eta, updated: r.updated_at || '', updatedLabel: stamp(r.updated_at), stageSince: stageSince,
+      delay: r.delay_by && DELAYS[r.delay_by] ? { by: r.delay_by, label: DELAYS[r.delay_by], reason: r.delay_reason || '', since: r.delay_since || '', sinceLabel: label(r.delay_since), customer: r.delay_by === 'customer' } : null,
       latest: cur ? cur[2] : '', latestDate: cur ? cur[5] : '', events: events, isNew: !seedHas(r.tracking_no), edited: !!local.changed[r.tracking_no]
     };
   }
@@ -258,6 +282,9 @@
       if (evDate === null) errs.push('Bad event_date “' + s(row.event_date) + '” (use YYYY-MM-DD)');
       if (eta === null) errs.push('Bad eta “' + s(row.eta) + '” (use YYYY-MM-DD)');
       if (ft === null) errs.push('Bad free_time_ends “' + s(row.free_time_ends) + '” (use YYYY-MM-DD)');
+      var delayBy = normDelay(row.delay_by), delayReason = s(row.delay_reason);
+      if (delayBy === null) errs.push('Unknown delay_by “' + s(row.delay_by) + '” (use customer, novus, boc, port, carrier, weather, other or none)');
+      if (delayReason.length > 200) errs.push('delay_reason is too long (200 characters max)');
       var isEvent = !!evDate || ((s(row.event_title) || s(row.event_note)) && evDate === '');
       if (isEvent && !evDate && evDate !== null) errs.push('event_title given but event_date is empty');
       if (isEvent && evDate && !status) errs.push('An event row needs a status');
@@ -265,8 +292,9 @@
       if (!errs.length && !r) {
         if (!status) errs.push('New shipment ' + no + ' needs a status');
         else if (!s(row.origin) || !s(row.destination)) errs.push('New shipment ' + no + ' needs origin and destination');
-        else { isNew = true; r = work[no] = { tracking_no: no, hbl_no: '', container_no: '', mode: '', service: '', direction: '', origin: '', destination: '', consignee: '', vessel_flight: '', eta: '', status: status, boc_lane: '', free_time_ends: '', updated_at: '', events: [] }; }
+        else { isNew = true; r = work[no] = { tracking_no: no, hbl_no: '', container_no: '', mode: '', service: '', direction: '', origin: '', destination: '', consignee: '', vessel_flight: '', eta: '', status: status, boc_lane: '', free_time_ends: '', delay_by: '', delay_reason: '', delay_since: '', updated_at: '', events: [] }; }
       }
+      if (!errs.length && delayReason && !delayBy && !r.delay_by) errs.push('delay_reason needs delay_by (who the delay is waiting on)');
       if (errs.length) { res.errors++; res.rows.push(out); return; }
       res.valid++;
       var before = JSON.stringify(r), acts = [];
@@ -275,6 +303,11 @@
       if (eta) r.eta = eta;
       if (ft) r.free_time_ends = ft;
       if (lane) r.boc_lane = lane;
+      if (delayBy === '-') { if (r.delay_by) acts.push('Delay cleared'); r.delay_by = ''; r.delay_reason = ''; r.delay_since = ''; }
+      else if (delayBy) {
+        if (r.delay_by !== delayBy) { r.delay_since = nowStamp(); acts.push('Delay: ' + DELAYS[delayBy]); }
+        r.delay_by = delayBy; if (delayReason) r.delay_reason = delayReason;
+      } else if (delayReason && r.delay_by) r.delay_reason = delayReason;
       var addedEv = false;
       if (evDate) {
         addedEv = applyEvent(r, { date: evDate, status: status, title: s(row.event_title), note: s(row.event_note) });
@@ -284,6 +317,7 @@
         acts.push((isNew ? 'Status ' : 'Status changed to ') + status);
       }
       if (addedEv === true) res.events++;
+      if (r.status === 'Delivered' && r.delay_by) { r.delay_by = ''; r.delay_reason = ''; r.delay_since = ''; }   // delivered: the delay is over
       var changed = JSON.stringify(r) !== before || isNew;
       if (changed) { r.updated_at = nowStamp(); changedNos[no] = 1; if (isNew) createdNos[no] = 1; }
       out.action = (isNew ? 'New shipment' : changed ? 'Update' : 'No change') + (acts.length ? ' · ' + acts.join(' · ') : '');
@@ -301,7 +335,7 @@
 
   function addEvent(no, ev) {
     ev = ev || {};
-    var row = { tracking_no: no, status: ev.status, event_date: ev.date || nowStamp(), event_title: ev.title || '', event_note: ev.note || '', boc_lane: ev.boc_lane || ev.lane || '' };
+    var row = { tracking_no: no, status: ev.status, event_date: ev.date || nowStamp(), event_title: ev.title || '', event_note: ev.note || '', boc_lane: ev.boc_lane || ev.lane || '', delay_by: ev.delay_by || '', delay_reason: ev.delay_reason || '' };
     return api('POST', '/api/shipments', { rows: [row] }, function () { return run([row], false); });
   }
 
@@ -434,7 +468,7 @@
 
   root.ShipmentDB = {
     API_BASE: API_BASE,
-    STATUSES: STATUSES, STAGES: STAGES, FIELDS: FIELDS, ORDER: ORDER,
+    STATUSES: STATUSES, STAGES: STAGES, FIELDS: FIELDS, ORDER: ORDER, DELAYS: DELAYS,
     ready: ready,
     get: function (no) { return cache ? view(raw(no)) : null; },
     find: findText,
