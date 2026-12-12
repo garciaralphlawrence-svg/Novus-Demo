@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Novus Client · Your shipments</title>
+<meta name="description" content="Novus Client app for key clients: every shipment of your company with Novus Freight and its latest status.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f44">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/app-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Novus Client">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Novus Freight Inc.">
+<meta property="og:title" content="Novus Client · Your shipments">
+<meta property="og:description" content="Every shipment of your company with Novus Freight and its latest status.">
+<meta property="og:image" content="https://garciaralphlawrence-svg.github.io/Novus-Demo/assets/novus-share.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+<div class="stage">
+  <aside class="about" aria-label="About this app">
+    <img src="assets/novus-lockup-light.png" alt="Novus Freight Inc." width="170" height="40">
+    <h1>The Novus Client app</h1>
+    <p>For Novus’s key clients. Each company signs in with its own username and password and sees <b>all of its shipments with Novus</b> and the latest status of each, with no reference numbers to type.</p>
+    <ul>
+      <li>Only the signed-in company’s shipments are shown.</li>
+      <li>Same data the Novus team uploads at 9 AM, 1 PM and 5 PM.</li>
+      <li>Android, iPhone, and any web browser.</li>
+    </ul>
+    <p class="about-demo"><b>Demo.</b> On a computer, the app is shown at phone size. On a phone, open this page and choose <i>Add to Home Screen</i> to use it like an app. Client accounts are managed by Novus staff on the <a href="clients.html">Client accounts</a> page.</p>
+    <a class="about-back" href="index.html">← Back to the website</a>
+  </aside>
+  <div class="phone">
+    <main id="app" class="appview" aria-live="polite"></main>
+  </div>
+</div>
+<script src="js/config.js?v=1"></script>
+<script src="js/db.js?v=11"></script>
+<script src="js/clients.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

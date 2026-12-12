@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/novus.css?v=8">
+<link rel="stylesheet" href="css/novus.css?v=9">
 <link rel="stylesheet" href="css/studio.css?v=5">
 </head>
 <body data-page="track">
@@ -35,7 +35,7 @@
     <a href="index.html">Overview</a>
     <a href="ask.html">Ask Novus AI</a>
     <a href="track.html" aria-current="page">Track</a>
-    <a href="quote.html">Get a quote</a><a href="careers.html">Careers</a>
+    <a href="quote.html">Get a quote</a><a href="careers.html">Careers</a><a href="app.html">Client app</a>
     <span class="sep" aria-hidden="true"></span><span class="team">Team</span>
     <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="promotions.html">Promotions</a><a href="applicants.html">Applicants</a>
     <a href="visibility.html">AI visibility</a>
@@ -43,16 +43,31 @@
   <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 <nav class="mnav" aria-label="Mobile">
-  <a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html" aria-current="page">Track</a><a href="quote.html">Get a quote</a><a href="careers.html">Careers</a>
+  <a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html" aria-current="page">Track</a><a href="quote.html">Get a quote</a><a href="careers.html">Careers</a><a href="app.html">Client app</a>
   <small>For the Novus team</small>
-  <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="promotions.html">Promotions</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a>
+  <a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="promotions.html">Promotions</a><a href="clients.html">Client accounts</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a>
 </nav>
 <main class="page">
 <div class="wrap">
   <section class="track-hero">
     <p class="eyebrow">Track a shipment</p>
     <h1 class="h1" style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Where is my cargo?</h1>
-    <p class="lead" style="margin-top:12px">Use the QR code in your Novus email. No typing needed: upload the QR picture or scan it with your camera. Every step, including the Bureau of Customs steps, comes from Novus’s shipment database.</p>
+    <p class="lead" style="margin-top:12px">Type your company name and your shipment reference no. Both must match the same shipment before anything is shown, so a mistyped number never opens someone else’s cargo. Or use the QR code in your Novus email.</p>
+    <div class="trk-tabs" role="tablist" aria-label="How to track">
+      <button type="button" role="tab" id="tabRef" aria-selected="true" aria-controls="refPane">Name + reference no.</button>
+      <button type="button" role="tab" id="tabQr" aria-selected="false" aria-controls="qrPane">QR code</button>
+    </div>
+    <div id="refPane" role="tabpanel" aria-labelledby="tabRef">
+      <form class="ref-form" id="refForm" autocomplete="off" novalidate>
+        <label><span>Client / company name</span><input id="refName" name="client" type="text" maxlength="120" placeholder="e.g. Bayside Industrial Supply Inc." required></label>
+        <label><span>Shipment reference no. or HBL / HAWB</span><input id="refNo" name="ref" type="text" maxlength="40" placeholder="e.g. NVF-24117" required class="mono"></label>
+        <button class="btn lg" type="submit" id="refGo">Show my shipment</button>
+      </form>
+      <p class="form-msg qr-msg" id="refMsg" role="status" aria-live="polite"></p>
+      <p class="qr-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Nothing is shown unless the name and the number belong to the same shipment. Too many wrong tries pause tracking for a while.</p>
+      <div class="qr-samples" id="refSamples" hidden></div>
+    </div>
+    <div id="qrPane" role="tabpanel" aria-labelledby="tabQr" hidden>
     <div class="qr-in" id="qrIn">
       <label class="qr-drop" id="qrDrop" for="qrFile">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z"/></svg>
@@ -72,13 +87,14 @@
     </div>
     <p class="qr-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Your QR code holds a private key for your shipment only. Please don’t post it publicly.</p>
     <div class="qr-samples" id="samples" hidden></div>
+    </div>
   </section>
   <section id="trackOut" aria-live="polite"></section>
 </div>
 </main>
 <footer class="foot">
   <p>Demo platform for Novus Freight Inc. by Likha Studio. Company facts are from nfiph.com; shipments and dashboard numbers are sample data.</p>
-  <nav aria-label="Footer"><a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="careers.html">Careers</a><a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="promotions.html">Promotions</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a><a href="privacy.html">Privacy</a></nav>
+  <nav aria-label="Footer"><a href="index.html">Overview</a><a href="ask.html">Ask Novus AI</a><a href="track.html">Track</a><a href="quote.html">Quote</a><a href="careers.html">Careers</a><a href="app.html">Client app</a><a href="dashboard.html">Dashboard</a><a href="updates.html">Shipment updates</a><a href="promotions.html">Promotions</a><a href="applicants.html">Applicants</a><a href="visibility.html">AI visibility</a><a href="privacy.html">Privacy</a></nav>
 </footer>
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/ScrollTrigger.min.js"></script>
@@ -86,13 +102,13 @@
 <script src="assets/js/lenis.min.js"></script>
 <script src="data/novus-kb.js?v=6"></script>
 <script src="js/config.js?v=1"></script>
-<script src="js/db.js?v=10"></script>
+<script src="js/db.js?v=11"></script>
 <script src="js/templates.js?v=5"></script>
-<script src="js/engine.js?v=8"></script>
-<script src="js/site.js?v=11"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/site.js?v=12"></script>
 <script src="assets/js/qrcode.js"></script>
 <script src="assets/js/jsQR.js?v=1.4.0"></script>
-<script src="js/track.js?v=11"></script>
+<script src="js/track.js?v=12"></script>
 <script src="js/motion.js?v=6"></script>
 </body>
 </html>

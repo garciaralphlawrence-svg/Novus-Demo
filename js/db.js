@@ -17,6 +17,9 @@
      ShipmentDB.reset()            -> demo only: back to the sample seed
      ShipmentDB.onChange(fn)       -> called after any change (also from other tabs)
      ShipmentDB.refresh()          -> live only: fetch the newest data from the API
+     ShipmentDB.matchClient(n, r)  -> ONE shipment only if client name AND reference no. both match
+     ShipmentDB.forClient(names)   -> every shipment of one client company (Key Client app)
+     ShipmentDB.fromExport(rows)   -> rows of NOVUS's own shipment-register export -> upload rows
 
    DEMO backend: sample seed from data/shipments.json, plus staff changes
    kept in this browser (localStorage), layered over the seed.
@@ -44,7 +47,7 @@
     try { var f = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); return STAFF_DATA_PAGES.indexOf(f) > -1; } catch (e) { return false; }
   }
 
-  var SEED_URL = 'data/shipments.json?v=5';
+  var SEED_URL = 'data/shipments.json?v=6';
   var KEY = 'novus.shipdb.v1';
   var STATUSES = ['Booked', 'In transit', 'Arrived', 'Customs', 'On hold', 'Released', 'Delivered'];
   var STAGES = ['Booked', 'In transit', 'Arrived', 'Customs', 'Released', 'Delivered'];
@@ -61,9 +64,10 @@
     'delivered': 'Delivered', 'pod': 'Delivered', 'completed': 'Delivered', 'done': 'Delivered'
   };
   var SERVICES = { nvocc: 'nvocc', international: 'international', domestic: 'domestic', customs: 'customs', trucking: 'trucking' };
-  var FIELDS = ['tracking_no', 'hbl_no', 'container_no', 'mode', 'service', 'direction', 'origin', 'destination', 'consignee', 'vessel_flight', 'eta', 'status', 'event_date', 'event_title', 'event_note', 'boc_lane', 'free_time_ends', 'delay_by', 'delay_reason'];
+  var FIELDS = ['tracking_no', 'hbl_no', 'container_no', 'mode', 'service', 'direction', 'origin', 'destination', 'consignee', 'client', 'customer', 'shipper', 'carrier', 'vessel_flight', 'etd', 'eta', 'status', 'event_date', 'event_title', 'event_note', 'boc_lane', 'free_time_ends', 'delay_by', 'delay_reason'];
   var HEADER_ALIAS = {
     'tracking': 'tracking_no', 'tracking_number': 'tracking_no', 'tracking_no.': 'tracking_no', 'trackingno': 'tracking_no', 'job_no': 'tracking_no', 'shipment_no': 'tracking_no',
+    'client_name': 'client', 'company': 'client', 'shipping_line': 'carrier', 'airline': 'carrier', 'vessel/voyage': 'vessel_flight', 'loading_port': 'origin', 'place_of_discharge': 'destination',
     'hbl': 'hbl_no', 'hbl_number': 'hbl_no', 'hawb': 'hbl_no', 'house_bl': 'hbl_no',
     'container': 'container_no', 'container_number': 'container_no', 'awb': 'container_no', 'awb_no': 'container_no',
     'vessel': 'vessel_flight', 'flight': 'vessel_flight', 'vessel/flight': 'vessel_flight', 'vessel_or_flight': 'vessel_flight',
@@ -216,7 +220,7 @@
     for (var i = evs.length - 1; i >= 0; i--) { if (!evs[i].date) continue; if (ORDER[evs[i].status] === stageIdx) stageSince = evs[i].date; else if (stageSince) break; }
     return {
       no: r.tracking_no, hbl: r.hbl_no || '', container: r.container_no || '', mode: r.mode || '', service: r.service || '', direction: r.direction || '',
-      origin: r.origin || '', destination: r.destination || '', consignee: r.consignee || '', vessel: r.vessel_flight || '',
+      origin: r.origin || '', destination: r.destination || '', consignee: r.consignee || '', client: r.client || '', customer: r.customer || '', shipper: r.shipper || '', carrier: r.carrier || '', etdDate: r.etd || '', vessel: r.vessel_flight || '',
       status: r.status, stage: stage, lane: r.boc_lane || '', hold: r.status === 'On hold', freeTimeEnds: r.free_time_ends || '',
       etaDate: r.eta || '', eta: eta, updated: r.updated_at || '', updatedLabel: stamp(r.updated_at), stageSince: stageSince,
       delay: r.delay_by && DELAYS[r.delay_by] ? { by: r.delay_by, label: DELAYS[r.delay_by], reason: r.delay_reason || '', since: r.delay_since || '', sinceLabel: label(r.delay_since), customer: r.delay_by === 'customer' } : null,
@@ -278,9 +282,10 @@
       if (status === null) errs.push('Unknown status “' + s(row.status) + '” (use ' + STATUSES.join(', ') + ')');
       var lane = normLane(row.boc_lane);
       if (lane === null) errs.push('BOC lane must be green, yellow or red');
-      var evDate = normDate(row.event_date, true), eta = normDate(row.eta), ft = normDate(row.free_time_ends);
+      var evDate = normDate(row.event_date, true), eta = normDate(row.eta), etd = normDate(row.etd), ft = normDate(row.free_time_ends);
       if (evDate === null) errs.push('Bad event_date “' + s(row.event_date) + '” (use YYYY-MM-DD)');
       if (eta === null) errs.push('Bad eta “' + s(row.eta) + '” (use YYYY-MM-DD)');
+      if (etd === null) errs.push('Bad etd “' + s(row.etd) + '” (use YYYY-MM-DD)');
       if (ft === null) errs.push('Bad free_time_ends “' + s(row.free_time_ends) + '” (use YYYY-MM-DD)');
       var delayBy = normDelay(row.delay_by), delayReason = s(row.delay_reason);
       if (delayBy === null) errs.push('Unknown delay_by “' + s(row.delay_by) + '” (use customer, novus, boc, port, carrier, weather, other or none)');
@@ -292,15 +297,16 @@
       if (!errs.length && !r) {
         if (!status) errs.push('New shipment ' + no + ' needs a status');
         else if (!s(row.origin) || !s(row.destination)) errs.push('New shipment ' + no + ' needs origin and destination');
-        else { isNew = true; r = work[no] = { tracking_no: no, hbl_no: '', container_no: '', mode: '', service: '', direction: '', origin: '', destination: '', consignee: '', vessel_flight: '', eta: '', status: status, boc_lane: '', free_time_ends: '', delay_by: '', delay_reason: '', delay_since: '', updated_at: '', events: [] }; }
+        else { isNew = true; r = work[no] = { tracking_no: no, hbl_no: '', container_no: '', mode: '', service: '', direction: '', origin: '', destination: '', consignee: '', client: '', customer: '', shipper: '', carrier: '', vessel_flight: '', etd: '', eta: '', status: status, boc_lane: '', free_time_ends: '', delay_by: '', delay_reason: '', delay_since: '', updated_at: '', events: [] }; }
       }
       if (!errs.length && delayReason && !delayBy && !r.delay_by) errs.push('delay_reason needs delay_by (who the delay is waiting on)');
       if (errs.length) { res.errors++; res.rows.push(out); return; }
       res.valid++;
       var before = JSON.stringify(r), acts = [];
-      ['hbl_no', 'container_no', 'mode', 'direction', 'origin', 'destination', 'consignee', 'vessel_flight'].forEach(function (f) { var v = s(row[f]); if (v) r[f] = v; });
+      ['hbl_no', 'container_no', 'mode', 'direction', 'origin', 'destination', 'consignee', 'client', 'customer', 'shipper', 'carrier', 'vessel_flight'].forEach(function (f) { var v = s(row[f]); if (v) r[f] = v; });
       var svc = normService(row.service); if (svc) r.service = svc;
       if (eta) r.eta = eta;
+      if (etd) r.etd = etd;
       if (ft) r.free_time_ends = ft;
       if (lane) r.boc_lane = lane;
       if (delayBy === '-') { if (r.delay_by) acts.push('Delay cleared'); r.delay_by = ''; r.delay_reason = ''; r.delay_since = ''; }
@@ -452,6 +458,62 @@
     try { return absolute ? new URL(rel, root.location.href).href : rel; } catch (e) { return rel; }
   }
 
+  /* ---------------- client name + reference no. (website tracking) ----------------
+     A shipment opens ONLY when the reference no. (tracking no. or HBL/HAWB) matches exactly AND the
+     client name matches that same shipment's client, consignee or customer. Anything else = nothing.
+     Names ignore capitals, punctuation and company endings (Inc., Corp., Ltd., Co., ...).
+     The live version does this check on the server, one shipment per request, with a strict rate limit. */
+  var NAME_ENDINGS = /\b(INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|PTE|LLC|OPC|PHILS|THE)\b/g;
+  function nameKey(v) { return s(v).toUpperCase().replace(/&/g, ' AND ').replace(/[^A-Z0-9 ]+/g, ' ').replace(NAME_ENDINGS, ' ').replace(/\s+/g, ' ').trim(); }
+  function namesOf(r) { return [r.client, r.consignee, r.customer].map(nameKey).filter(function (x) { return x.length >= 3; }); }
+  function nameOk(typed, r) {
+    var t = nameKey(typed); if (t.length < 3) return false;
+    return namesOf(r).some(function (n) { return n === t || (t.split(' ').length >= 2 && n.indexOf(t + ' ') === 0); });   // full name, or its first 2+ words
+  }
+  function refOk(typed, r) {
+    var k = key(typed); if (k.length < 4) return false;
+    return [r.tracking_no, r.hbl_no].some(function (x) { return x && key(x) === k; });
+  }
+  function matchClient(name, ref) {
+    if (!cache) return null;
+    for (var i = 0; i < cache.length; i++) if (refOk(ref, cache[i]) && nameOk(name, cache[i])) return view(cache[i]);
+    return null;
+  }
+  function forClient(names) {
+    if (!cache) return [];
+    var want = (names || []).map(nameKey).filter(Boolean);
+    return cache.filter(function (r) { return namesOf(r).some(function (n) { return want.indexOf(n) > -1; }); }).map(view);
+  }
+
+  /* ---------------- NOVUS's own export (shipment register) ----------------
+     The provider system exports columns such as: Shipment No, HBL No, Consol No, Customer, Consignee,
+     Shipper, Shipping Line, Vessel/Voyage, Loading Port, Place Of Discharge, ETD, ETA, Active.
+     It has NO status column, so the status is estimated from the dates until NOVUS adds a milestone
+     report: not yet departed = Booked, departed = In transit, ETA passed = Arrived. */
+  function isExport(rows) {
+    var h = Object.keys((rows && rows[0]) || {}).map(function (k) { return s(k).toLowerCase(); });
+    return h.indexOf('shipment no') > -1 && (h.indexOf('place of discharge') > -1 || h.indexOf('loading port') > -1);
+  }
+  function portName(v) { var t = s(v), m = t.match(/^\(([A-Z0-9]{3,6})\)\s*(.+)$/); return m ? m[2] + ' (' + m[1] + ')' : t; }
+  function fromExport(rows) {
+    var out = [], t = today();
+    (rows || []).forEach(function (x) {
+      var g = function (k) { var v = x[k]; return v == null ? '' : v; };
+      var no = s(g('Shipment No')); if (!no) return;
+      if (/^no$/i.test(s(g('Active')))) return;                       // closed jobs are left out
+      var mm = no.toUpperCase().match(/(SEA|AIR)\s*(IMP|EXP)/), mode = mm ? (mm[1] === 'SEA' ? 'Sea' : 'Air') : '', dir = mm ? (mm[2] === 'IMP' ? 'Import' : 'Export') : '';
+      var etd = normDate(g('ETD'), true) || '', eta = normDate(g('ETA'), true) || '';
+      var base = { tracking_no: no, hbl_no: s(g('HBL No')), mode: mode, direction: dir, service: 'international', origin: portName(g('Loading Port')), destination: portName(g('Place Of Discharge')),
+        consignee: s(g('Consignee')), client: s(g('Consignee')) || s(g('Customer')), customer: s(g('Customer')), shipper: s(g('Shipper')), carrier: s(g('Shipping Line')), vessel_flight: s(g('Vessel/Voyage')).replace(/\s+/g, ' '), etd: etd, eta: eta };
+      var steps = [];
+      if (etd && day(etd) <= t) steps.push({ status: 'In transit', event_date: etd, event_title: 'Departed ' + (base.origin || 'origin') });
+      if (eta && day(eta) <= t) steps.push({ status: 'Arrived', event_date: eta, event_title: 'Arrived at ' + (base.destination || 'the port of discharge') });
+      if (!steps.length) { base.status = 'Booked'; out.push(base); return; }
+      steps.forEach(function (st, i) { out.push(Object.assign(i === 0 ? Object.assign({}, base) : { tracking_no: no }, st)); });
+    });
+    return out;
+  }
+
   /* ---------------- load ---------------- */
   function ready() {
     if (readyP) return readyP;
@@ -477,6 +539,11 @@
     byToken: byToken,               // shipment for a QR key (or null)
     lookupToken: lookupToken,       // Promise: same, asking the server in the live version
     trackUrl: trackUrl,             // track.html?k=... link that goes inside the QR code
+    matchClient: matchClient,       // client name + reference no. -> ONE shipment, or null
+    forClient: forClient,           // all shipments of a client company (Key Client app)
+    nameKey: nameKey,
+    isExport: isExport,             // is this NOVUS's own shipment-register export?
+    fromExport: fromExport,         // that export -> upload rows
     live: LIVE,
     demo: !LIVE,
     list: function () { return cache ? cache.map(view) : []; },

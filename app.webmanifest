@@ -1,0 +1,14 @@
+{
+  "name": "Novus Client",
+  "short_name": "Novus Client",
+  "description": "Novus Freight key clients: all your shipments and their latest status.",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4f0",
+  "theme_color": "#0a0f44",
+  "icons": [
+    { "src": "assets/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

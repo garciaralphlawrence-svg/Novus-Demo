@@ -358,6 +358,15 @@ a{color:inherit}
 .qr-cam .btn{color:#fff}
 .qr-safe{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
 .qr-safe svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ok);stroke-width:1.8;stroke-linejoin:round}
+.trk-tabs{display:inline-flex;gap:4px;margin-top:22px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.trk-tabs button{border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--muted);padding:9px 18px;border-radius:999px;cursor:pointer}
+.trk-tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.ref-form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:18px;max-width:900px}
+.ref-form label{display:grid;gap:6px}.ref-form label span{font-size:13px;font-weight:700;color:var(--muted)}
+.ref-form input{font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:100%}
+.ref-form input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.ref-try{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media (max-width:760px){.ref-form{grid-template-columns:1fr}}
 .qr-samples{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);max-width:760px}
 .qr-samples p{font-size:13.5px;color:var(--muted)}
 .qr-samples p b{color:var(--text)}
@@ -954,3 +963,18 @@ a{color:inherit}
 .qform textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);resize:vertical}
 @media (max-width:640px){.promo{min-height:300px}}
 #pform [hidden],.promo-nav[hidden]{display:none!important}
+/* clients.html: key client accounts */
+.cl-how{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+.cl-note{margin-top:14px;font-size:13px;color:var(--muted)}
+.cl-list{display:grid;gap:20px;margin-top:20px}
+.cl-card.off{opacity:.7}
+.cl-names{margin-top:10px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cl-pw{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);display:grid;gap:4px;font-size:14px}
+.cl-pw span{font-size:12.5px;color:var(--muted)}
+.cl-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.cl-add input{border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:9px 12px;font:inherit;font-size:14px;min-width:0;flex:1 1 180px}
+/* the top menu: on laptop widths the team links move into the menu button, so nothing runs off screen */
+@media (max-width:1500px){
+  .links .sep,.links .team,.links .sep~a{display:none}
+  .links+.burger{display:flex;margin-left:12px}
+}

@@ -121,10 +121,10 @@
         break;
       }
       case 'qrtrack': {
-        h = '<div class="acard"><div class="acard-h"><h4>Track with your QR code</h4><span class="tag">Private</span></div>' +
-          '<div class="acard-b"><ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6"><li>Open the email Novus sent about your shipment.</li><li>On the Track page, scan its QR code with your camera or upload a picture of it.</li><li>Your shipment opens. No number to type.</li></ol>' +
-          '<p style="font-size:12.5px;margin-top:8px">No QR email? The Novus team can send it again.</p></div>' +
-          '<div class="acard-f"><a class="btn sm dark" href="track.html">Open the Track page</a></div></div>';
+        h = '<div class="acard"><div class="acard-h"><h4>Track your shipment</h4><span class="tag">Private</span></div>' +
+          '<div class="acard-b"><ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6"><li>Open the Track page.</li><li>Type your company name and your shipment reference no. Both must match the same shipment.</li><li>Or scan the QR code from your Novus email instead.</li></ol>' +
+          '<p style="font-size:12.5px;margin-top:8px">Key clients: see all your shipments at once in the Novus Client app.</p></div>' +
+          '<div class="acard-f"><a class="btn sm dark" href="track.html">Open the Track page</a> <a class="btn sm ghost" href="app.html">Client app</a></div></div>';
         break;
       }
       case 'docs': {

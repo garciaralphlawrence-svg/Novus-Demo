@@ -121,7 +121,8 @@
   window.addEventListener('pagehide', stopCam);
 
   function render(k, sh) {
-    try { history.replaceState(null, '', 'track.html?k=' + encodeURIComponent(k)); } catch (e) { }
+    if (k) { try { history.replaceState(null, '', 'track.html?k=' + encodeURIComponent(k)); } catch (e) { } }
+    if (!sh && !k) { out.innerHTML = ''; return; }
     if (!sh) {
       out.innerHTML = '<div class="card empty-state" style="margin-top:28px"><h2 style="color:var(--text);font-size:20px">This QR code doesn’t match a shipment</h2><p style="margin-top:6px">It may be from an old email, or the shipment has been closed. Please use the QR code from your latest Novus email, or ask the team to send it again.</p><div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-ask="Talk to a person">Talk to a person</button></div></div>';
       bindAsk(); return;
@@ -171,10 +172,57 @@
   function bindAsk() {
     Array.prototype.forEach.call(out.querySelectorAll('[data-ask]'), function (b) { b.addEventListener('click', function () { window.NovusOpen && window.NovusOpen(b.getAttribute('data-ask')); }); });
   }
+  /* ---------- tabs: name + reference no. | QR code ---------- */
+  function tab(which) {
+    var ref = which === 'ref';
+    $('#tabRef').setAttribute('aria-selected', ref); $('#tabQr').setAttribute('aria-selected', !ref);
+    $('#refPane').hidden = !ref; $('#qrPane').hidden = ref;
+    if (!ref) stopCam();
+  }
+  $('#tabRef').addEventListener('click', function () { tab('ref'); });
+  $('#tabQr').addEventListener('click', function () { tab('qr'); });
+
+  /* ---------- client name + reference no. ----------
+     Both must match the SAME shipment. A miss always gives the same answer, whatever was wrong,
+     so the page never confirms that a number exists. Demo: wrong tries are counted in this tab;
+     live: the server counts them per visitor and answers one shipment per request. */
+  var FAIL_KEY = 'novus.track.fails', MAX_FAILS = 5, WAIT_S = 60;
+  function fails() { try { return JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{"n":0,"until":0}'); } catch (e) { return { n: 0, until: 0 }; } }
+  function setFails(f) { try { sessionStorage.setItem(FAIL_KEY, JSON.stringify(f)); } catch (e) { } }
+  function refSay(text, kind) { var m = $('#refMsg'); m.textContent = text || ''; m.className = 'form-msg qr-msg' + (kind ? ' ' + kind : ''); }
+  $('#refForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#refName').value.trim(), no = $('#refNo').value.trim(), f = fails(), now = Date.now();
+    if (f.until > now) return refSay('Too many tries. Please wait ' + Math.ceil((f.until - now) / 1000) + ' seconds, or use the QR code in your Novus email.', 'bad');
+    if (!name || !no) return refSay('Please type both your company name and the shipment reference no.', 'bad');
+    DB.ready().then(function () {
+      var sh = DB.matchClient(name, no);
+      current = '';
+      if (!sh) {
+        f.n = (f.n || 0) + 1; if (f.n >= MAX_FAILS) { f.until = now + WAIT_S * 1000; f.n = 0; }
+        setFails(f); render('', null);
+        return refSay('We could not find a shipment with that name and reference no. together. Please check both, exactly as they appear on your Novus documents, or contact your Novus representative.', 'bad');
+      }
+      setFails({ n: 0, until: 0 });
+      refSay('Showing ' + sh.no + '.', 'ok');
+      render('', sh); out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  function refChips() {
+    var box = $('#refSamples');
+    if (!DB.demo) { box.hidden = true; return; }
+    box.innerHTML = '<p><b>Demo: try these sample details.</b> Then change one letter of the number to see that nothing is shown.</p><div class="ref-try">' +
+      [['Bayside Industrial Supply Inc.', 'NVF-24117'], ['Luntian Foods', 'NVF-24109'], ['Isla Retail Stores', 'NVF-24130']].map(function (x) {
+        return '<button type="button" class="btn sm ghost" data-n="' + esc(x[0]) + '" data-r="' + esc(x[1]) + '">' + esc(x[0]) + ' · <span class="mono">' + esc(x[1]) + '</span></button>';
+      }).join('') + '</div>';
+    box.hidden = false;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-n]'), function (b) { b.addEventListener('click', function () { $('#refName').value = b.dataset.n; $('#refNo').value = b.dataset.r; $('#refName').focus(); }); });
+  }
+
   DB.ready().then(function () {
-    chips();
+    chips(); refChips();
     var p = new URLSearchParams(location.search), k = keyFrom(p.get('k') || '');
-    if (k) open(k);
+    if (k) { tab('qr'); open(k); }
     else if (p.get('no')) say('For your privacy, tracking now opens only with the QR code from your Novus email.', 'bad');
     DB.onChange(function () { chips(); if (current) open(current); });
   });

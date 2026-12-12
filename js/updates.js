@@ -81,11 +81,19 @@
         var X = window.XLSX;
         var wb = csv ? X.read(fr.result, { type: 'string', raw: true }) : X.read(new Uint8Array(fr.result), { type: 'array' });
         var ws = wb.Sheets[wb.SheetNames[0]];
-        var rows = X.utils.sheet_to_json(ws, { defval: '', raw: true });
+        // the header row may sit below blank title rows (NOVUS's own export starts on row 3)
+        var grid = X.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true }), hr = 0;
+        for (var i = 0; i < Math.min(grid.length, 15); i++) { if (grid[i].some(function (c) { return /^(tracking|shipment no)/i.test(String(c).trim()); })) { hr = i; break; } }
+        var rows = X.utils.sheet_to_json(ws, { defval: '', raw: true, range: hr });
         if (!rows.length) return msg($('#upMsg'), 'No rows found under the header row.', 'bad');
-        var hdr = Object.keys(rows[0]).map(function (h) { return String(h).trim().toLowerCase().replace(/\s+/g, '_'); });
-        if (!hdr.some(function (h) { return /^tracking/.test(h); })) return msg($('#upMsg'), 'No tracking_no column found. Please use the template headers.', 'bad');
-        msg($('#upMsg'), 'Read ' + rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' from ' + name + '.', 'ok');
+        var fromNovus = DB.isExport(rows);
+        if (fromNovus) rows = DB.fromExport(rows);
+        var hdr = Object.keys(rows[0] || {}).map(function (h) { return String(h).trim().toLowerCase().replace(/\s+/g, '_'); });
+        if (!rows.length) return msg($('#upMsg'), 'No active shipments found in this export.', 'bad');
+        if (!hdr.some(function (h) { return /^tracking/.test(h); })) return msg($('#upMsg'), 'No tracking_no or Shipment No column found. Please use the template headers or your shipment register export.', 'bad');
+        msg($('#upMsg'), fromNovus
+          ? 'Recognised your shipment register export (' + name + '). Your export has no status column yet, so the status is estimated from ETD and ETA: before ETD = Booked, after ETD = In transit, after ETA = Arrived.'
+          : 'Read ' + rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' from ' + name + '.', 'ok');
         preview(name, rows);
       } catch (e) { msg($('#upMsg'), 'That file could not be read as a spreadsheet.', 'bad'); }
     };

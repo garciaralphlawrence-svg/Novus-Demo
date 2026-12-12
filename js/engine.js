@@ -199,8 +199,8 @@
     switch (intent) {
       case 'track': {
         // QR-only tracking: Novus AI never opens a shipment from a typed number (privacy).
-        out.text = L('For your privacy, tracking works with the QR code in the email Novus sends you. Open the Track page, then scan the QR code with your camera or upload a picture of it. No number to type.',
-          'Para sa privacy ninyo, gamit po ang QR code sa email ng Novus sa pag-track. Buksan ang Track page, tapos i-scan o i-upload ang QR code.');
+        out.text = L('For your privacy, I don’t open shipments here. On the Track page, type your company name together with the shipment reference no. (both must match the same shipment), or scan the QR code from your Novus email. Key clients can also see all their shipments in the Novus Client app.',
+          'Para sa privacy ninyo, sa Track page po: i-type ang pangalan ng company at ang reference no. (dapat parehong tugma), o i-scan ang QR code sa email ng Novus. Ang key clients ay may Novus Client app din.');
         out.cards.push({ type: 'qrtrack' });
         out.chips = ['Talk to a person'];
         out.source = 'Novus AI guide › How do I track my shipment?';
