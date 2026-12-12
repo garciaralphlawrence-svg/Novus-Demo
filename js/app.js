@@ -54,6 +54,24 @@
   }
   function deliveredOn(sh) { var e = sh.events.filter(function (x) { return x[4] === 'Delivered' && x[5]; }).pop(); return e ? e[5] : sh.updated; }
 
+  /* ---------------- fingerprint / Face ID (js/biometric.js) ---------------- */
+  var B = window.NovusBio, FP = '<svg class="fp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3M8.5 8.6A5 5 0 0 1 17 12v1.5M7 12c0 2.5.6 4.6 1.6 6.4M12 7a5 5 0 0 0-5 5M10 12a2 2 0 0 1 4 0v1c0 2.4.5 4.4 1.4 6M3.5 9A9 9 0 0 1 20.5 9M5 18.2c-.7-1.9-1-3.9-1-6.2M20 12c0 1.8-.2 3.4-.6 4.9"/></svg>';
+  var NOKEY = 'novus.app.bio.no';
+  function declined(u) { try { return (localStorage.getItem(NOKEY) || '').split('|').indexOf(u) > -1; } catch (e) { return false; } }
+  function decline(u) { try { localStorage.setItem(NOKEY, ((localStorage.getItem(NOKEY) || '') + '|' + u)); } catch (e) { } }
+  function startSession(company, user, name) { setSession({ company: company, user: user, name: name }); location.hash = '#/'; route(); }
+  function offerView(acct) {
+    root.innerHTML = '<section class="login bio-offer">' + FP.replace('class="fp"', 'class="fp big"') +
+      '<h2>Sign in faster next time</h2><p class="muted">Use your fingerprint or Face ID instead of typing your password. Your fingerprint and face stay on this phone; Novus never receives them.</p>' +
+      '<button class="abtn" type="button" id="bOn">Turn on fingerprint / Face ID</button>' +
+      '<button class="abtn ghost" type="button" id="bNo">Not now</button><p class="lmsg" id="bmsg" role="alert"></p></section>';
+    document.getElementById('bOn').addEventListener('click', function () {
+      var b = this; b.disabled = true;
+      B.enroll(acct).then(function (r) { b.disabled = false; if (r.error) { document.getElementById('bmsg').textContent = r.error; return; } startSession(acct.company, acct.user, acct.name); });
+    });
+    document.getElementById('bNo').addEventListener('click', function () { decline(acct.user); startSession(acct.company, acct.user, acct.name); });
+  }
+
   /* ---------------- sign in ---------------- */
   function loginView(msg) {
     root.innerHTML =
@@ -79,8 +97,26 @@
       C.signIn(u, p).then(function (r) {
         document.getElementById('lgo').disabled = false;
         if (r.error) { m.textContent = r.error; return; }
-        setSession({ company: r.company.id, user: r.user.user, name: r.user.name });
-        location.hash = '#/'; route();
+        var acct = { company: r.company.id, user: r.user.user, name: r.user.name }, have = B && B.account();
+        if (!B || (have && have.user === acct.user) || declined(acct.user)) return startSession(acct.company, acct.user, acct.name);
+        B.supported().then(function (ok) { if (ok) offerView(acct); else startSession(acct.company, acct.user, acct.name); });
+      });
+    });
+    var bacct = B && B.account();
+    if (bacct) B.supported().then(function (ok) {
+      if (!ok || !document.getElementById('lf')) return;
+      var w = document.createElement('div'); w.className = 'bio-in';
+      w.innerHTML = '<button class="abtn bio" type="button" id="bIn">' + FP + '<span>Sign in with fingerprint or Face ID<small>as ' + esc(bacct.name || bacct.user) + '</small></span></button><p class="or"><span>or use your password</span></p>';
+      document.getElementById('lf').parentNode.insertBefore(w, document.getElementById('lf'));
+      document.getElementById('bIn').addEventListener('click', function () {
+        var b = this, m = document.getElementById('lmsg'); b.disabled = true; m.textContent = '';
+        B.signIn().then(function (r) {
+          b.disabled = false;
+          if (r.error) { m.textContent = r.error; return; }
+          var c = C.get(r.company), u = c && c.users.filter(function (x) { return x.user === r.user; })[0];
+          if (!c || !c.active || !u || !u.active) { B.remove(); m.textContent = 'This account was turned off. Please contact your Novus representative.'; w.remove(); return; }
+          startSession(r.company, r.user, u.name || r.name);
+        });
       });
     });
     Array.prototype.forEach.call(root.querySelectorAll('[data-u]'), function (b) {
@@ -128,7 +164,16 @@
       '<div class="chips" role="tablist">' + FILTERS.map(function (f) { return '<button type="button" role="tab" aria-selected="' + (filter === f[0]) + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       '<p class="count">' + shown.length + ' of ' + all.length + ' shipment' + (all.length === 1 ? '' : 's') + '</p>' +
       '<div class="slist">' + (shown.length ? shown.map(card).join('') : '<div class="empty">No shipments match.' + (all.length ? '' : ' Your shipments appear here once Novus uploads them.') + '</div>') + '</div>' +
-      '<p class="foot-note">Updated by Novus at 9 AM, 1 PM and 5 PM' + (DB.demo ? ' · sample data' : '') + '</p>';
+      '<p class="foot-note">Updated by Novus at 9 AM, 1 PM and 5 PM' + (DB.demo ? ' · sample data' : '') + '</p><p class="foot-note" id="bioLine"></p>';
+    if (B) B.supported().then(function (ok) {
+      var el = document.getElementById('bioLine'); if (!ok || !el) return;
+      var on = B.account() && B.account().user === cur.s.user;
+      el.innerHTML = FP + (on ? ' Fingerprint / Face ID sign-in is on · <button type="button" class="linkbtn" id="bioT">Turn off</button>' : ' <button type="button" class="linkbtn" id="bioT">Turn on fingerprint / Face ID sign-in</button>');
+      document.getElementById('bioT').addEventListener('click', function () {
+        if (on) { B.remove(); listView(cur); return; }
+        B.enroll({ company: cur.c.id, user: cur.s.user, name: cur.s.name }).then(function (r) { if (r.error) el.lastChild.textContent = ' ' + r.error; else listView(cur); });
+      });
+    });
     document.getElementById('out').addEventListener('click', function () { setSession(null); filter = 'all'; query = ''; route(); });
     Array.prototype.forEach.call(root.querySelectorAll('[data-f]'), function (b) { b.addEventListener('click', function () { filter = filter === b.dataset.f && b.classList.contains('tile') ? 'all' : b.dataset.f; listView(cur); }); });
     var q = document.getElementById('q');

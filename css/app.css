@@ -120,3 +120,14 @@ button{font:inherit;color:inherit}
 .kvcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px}
 .kvcard dt{color:var(--muted)}.kvcard dd{margin:0;text-align:right;font-weight:600;word-break:break-word}
 @media (prefers-reduced-motion:reduce){.appview{scroll-behavior:auto}}
+/* fingerprint / Face ID */
+.fp{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;vertical-align:middle}
+.fp.big{width:64px;height:64px;align-self:center;color:var(--blue);padding:14px;background:var(--blue-s);border-radius:22px;box-sizing:content-box}
+.bio-offer{gap:12px}.bio-offer h2{margin-top:10px}.bio-offer .abtn{margin-top:4px}
+.abtn.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1.5px solid var(--line)}
+.bio-in{margin:22px 0 0}
+.abtn.bio{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;text-align:left}
+.abtn.bio .fp{width:30px;height:30px}.abtn.bio span{display:grid;line-height:1.25}.abtn.bio small{font-weight:500;opacity:.8;font-size:12.5px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:16px 0 -10px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.linkbtn{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+#bioLine{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
