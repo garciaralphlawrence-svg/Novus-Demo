@@ -61,13 +61,13 @@
       '<img class="login-logo" src="assets/app-icon-192.png" alt="" width="72" height="72">' +
       '<h2>Novus Client</h2><p class="muted">Sign in to see all of your company’s shipments with Novus.</p>' +
       '<form id="lf" novalidate autocomplete="on">' +
-      '<label><span>Username</span><input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>' +
-      '<label><span>Password</span><input id="lp" name="password" type="password" autocomplete="current-password" required></label>' +
+      '<label><span>Username</span><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>' +
+      '<label><span>Password</span><input id="lp" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>' +
       '<button class="abtn" type="submit" id="lgo">Sign in</button>' +
       '<p class="lmsg" id="lmsg" role="alert">' + esc(msg || '') + '</p>' +
       '</form>' +
       '<p class="muted small">Forgot your password? Your Novus representative can reset it for you.</p>' +
-      (DB.demo ? '<div class="demo-acc"><b>Demo accounts</b> (password <span class="mono">' + esc(C.DEMO_PASSWORD) + '</span>)' +
+      (DB.demo ? '<div class="demo-acc"><b>Demo accounts: tap one, then Sign in</b> (password <span class="mono">' + esc(C.DEMO_PASSWORD) + '</span>)' +
         ['bayside.ops', 'luntian', 'isla'].map(function (u) { return '<button type="button" data-u="' + u + '">' + u + '</button>'; }).join('') + '</div>' : '') +
       '</section>';
     var f = document.getElementById('lf');

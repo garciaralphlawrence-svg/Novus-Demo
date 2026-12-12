@@ -59,6 +59,18 @@
   /* sign-in: one answer for every failure (never says whether the username exists) */
   var FAIL_KEY = 'novus.client.fails';
   function signIn(user, pass) {
+    pass = String(pass || '').trim();   // phone keyboards sometimes add a space at the end
+    // demo only: the sample accounts always work with the demo password, even if a password was reset or an
+    // account turned off on clients.html in this browser, so a visitor is never stuck
+    var seedHit = SEED.filter(function (c) { return c.users.some(function (u) { return u.user === normUser(user); }); })[0];
+    if (seedHit && pass.toLowerCase() === DEMO_PASSWORD) {
+      var cur = byId(seedHit.id);
+      if (!cur || !findUser(user) || !findUser(user).u.active || !cur.active) { companies = clone(SEED); save(); }
+      else { var fu = findUser(user); return hash(user, DEMO_PASSWORD).then(function (h) { fu.u.hash = h; save(); try { sessionStorage.removeItem(FAIL_KEY); } catch (e) { } return { company: clone(fu.c), user: { user: fu.u.user, name: fu.u.name } }; }); }
+      var again = findUser(user);
+      try { sessionStorage.removeItem(FAIL_KEY); } catch (e) { }
+      return Promise.resolve({ company: clone(again.c), user: { user: again.u.user, name: again.u.name } });
+    }
     var f; try { f = JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{"n":0,"until":0}'); } catch (e) { f = { n: 0, until: 0 }; }
     if (f.until > Date.now()) return Promise.resolve({ error: 'Too many tries. Please wait ' + Math.ceil((f.until - Date.now()) / 1000) + ' seconds.' });
     var hit = findUser(user);
